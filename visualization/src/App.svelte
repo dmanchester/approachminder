@@ -162,7 +162,12 @@
               target="_blank">ApproachMinder</a
             ></b>
         </div>
-        ADS-B data by<a href="https://opensky-network.org/" target="_blank"
+        <!--
+          The space after "by" is written as &#32; because prettier-plugin-svelte
+          (4.1.1 and 4.2.0) deletes a literal space between text and an inline
+          element when the text follows a block element.
+        -->
+        ADS-B data by&#32;<a href="https://opensky-network.org/" target="_blank"
           >OpenSky Network</a>
       </div>
     </section>
