@@ -108,7 +108,11 @@
     }
   });
 
-  onMount(async () => {
+  onMount(() => {
+    // This callback is deliberately synchronous: onMount() only uses a cleanup function that the callback returns
+    // directly, and an async callback would return a Promise instead. The asynchronous setup runs in the async function
+    // invoked below.
+
     viewer = new Viewer("cesiumContainer", viewerOptions(useBingImagery));
     configureViewer(
       viewer,
@@ -117,32 +121,45 @@
       trajectoryCollection.earliestTime(),
     );
 
-    let airplaneIonResource: IonResource;
-    try {
-      airplaneIonResource = await IonResource.fromAssetId(
-        approachMinderConfig.cesiumIon.assetIdAirplane,
-      );
-    } catch (error) {
-      viewer.cesiumWidget.showErrorPanel(
-        "Couldn't load the airplane model",
-        "Check the Cesium ion access token and asset ID in approachminder-config.json, and the network connection.",
-        String(error),
-      );
-      return;
-    }
+    void (async () => {
+      let airplaneIonResource: IonResource;
+      try {
+        airplaneIonResource = await IonResource.fromAssetId(
+          approachMinderConfig.cesiumIon.assetIdAirplane,
+        );
+      } catch (error) {
+        // TODO If this component is torn down while the model is loading (in practice, by a hot reload during
+        // development), the viewer is already destroyed when we get here, and the call below would likely fail with an
+        // "Uncaught (in promise)" console error. If that becomes bothersome, skip the call when viewer.isDestroyed().
+        viewer.cesiumWidget.showErrorPanel(
+          "Couldn't load the airplane model",
+          "Check the Cesium ion access token and asset ID in approachminder-config.json, and the network connection.",
+          String(error),
+        );
+        return;
+      }
 
-    trajectoryCollection.trajectories.forEach((trajectory) => {
-      const entity = createCesiumEntity(trajectory, airplaneIonResource);
-      viewer.entities.add(entity);
-      trajectoriesToEntities.set(trajectory, entity);
-    });
+      // TODO As above: if this component was torn down while the model was loading, the viewer is already destroyed, and
+      // the code below would likely fail with an "Uncaught (in promise)" console error. If that becomes bothersome,
+      // return here when viewer.isDestroyed().
 
-    viewer.clock.onTick.addEventListener(() => {
-      // This gets called very frequently, even when the clock is stopped!
-      jsTime = JulianDate.toDate(viewer.clock.currentTime).getTime();
-    });
+      trajectoryCollection.trajectories.forEach((trajectory) => {
+        const entity = createCesiumEntity(trajectory, airplaneIonResource);
+        viewer.entities.add(entity);
+        trajectoriesToEntities.set(trajectory, entity);
+      });
 
-    initialized = true;
+      viewer.clock.onTick.addEventListener(() => {
+        // This gets called very frequently, even when the clock is stopped!
+        jsTime = JulianDate.toDate(viewer.clock.currentTime).getTime();
+      });
+
+      initialized = true;
+    })();
+
+    // Destroy the viewer when this component is torn down. In practice, that only happens during development, when a
+    // hot reload replaces the component; without this, each hot reload would leave the old viewer running.
+    return () => viewer.destroy();
   });
 </script>
 
