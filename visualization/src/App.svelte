@@ -117,9 +117,19 @@
       trajectoryCollection.earliestTime(),
     );
 
-    const airplaneIonResource = await IonResource.fromAssetId(
-      approachMinderConfig.cesiumIon.assetIdAirplane,
-    );
+    let airplaneIonResource: IonResource;
+    try {
+      airplaneIonResource = await IonResource.fromAssetId(
+        approachMinderConfig.cesiumIon.assetIdAirplane,
+      );
+    } catch (error) {
+      viewer.cesiumWidget.showErrorPanel(
+        "Couldn't load the airplane model",
+        "Check the Cesium ion access token and asset ID in approachminder-config.json, and the network connection.",
+        String(error),
+      );
+      return;
+    }
 
     trajectoryCollection.trajectories.forEach((trajectory) => {
       const entity = createCesiumEntity(trajectory, airplaneIonResource);
