@@ -79,13 +79,22 @@ export function createCesiumEntity(
   positionProperty.addSamples(times, positions);
 
   return new Entity({
-    name: trajectory.callsign ?? "null",
+    name: aircraftLabel(trajectory),
     // TODO Add "availability"? Along lines of... availability: new Cesium.TimeIntervalCollection([ new Cesium.TimeInterval({ start: start, stop: stop }) ])
     position: positionProperty,
     model: { uri: airplaneIonResource },
     // Automatically compute the orientation from the position.
     orientation: new VelocityOrientationProperty(positionProperty),
   });
+}
+
+/**
+ * Returns the label to show for an aircraft: its callsign or, if it has none, its ICAO 24-bit address.
+ */
+export function aircraftLabel(
+  trajectory: Pick<Trajectory, "callsign" | "icao24">,
+): string {
+  return trajectory.callsign ?? trajectory.icao24;
 }
 
 /**

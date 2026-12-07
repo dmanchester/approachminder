@@ -11,6 +11,7 @@
   import { type Trajectory } from "./lib/model/Trajectory";
   import { type TrajectoryCollectionTemplate } from "./lib/model/TrajectoryCollectionTemplate";
   import {
+    aircraftLabel,
     configureViewer,
     createCesiumEntity,
     viewerOptions,
@@ -83,6 +84,7 @@
       const positionWrappers: Array<PositionWrapper> = positions.map(
         (position) => ({
           position: position,
+          aircraftLabel: aircraftLabel(position.trajectory),
           ageSecs: JulianDate.secondsDifference(time, position.time),
         }),
       );

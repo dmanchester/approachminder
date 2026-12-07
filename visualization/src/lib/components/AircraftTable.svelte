@@ -17,10 +17,10 @@
   }: Props = $props();
 
   let positionWrappersSorted = $derived.by(() => {
-    const fieldAccessor: (wrapper: PositionWrapper) => number | string | null =
+    const fieldAccessor: (wrapper: PositionWrapper) => number | string =
       showApproachSegments
         ? (wrapper) => wrapper.position.approachSegment!.thresholdDistanceMeters
-        : (wrapper) => wrapper.position.trajectory.callsign;
+        : (wrapper) => wrapper.aircraftLabel;
 
     return sortBy(positionWrappers, fieldAccessor);
   });
@@ -73,7 +73,7 @@ etc.).
             onclick={() => {
               icao24ToTrack = position.trajectory.icao24;
             }}>
-            {position.trajectory.callsign}
+            {wrapper.aircraftLabel}
           </button>
         </td>
         <td>{formatNumber(position.latitude, 4)}°</td>
