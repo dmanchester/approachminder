@@ -64,7 +64,9 @@
 
   let icao24ToTrack = $state(approachMinderConfig.firstICAO24ToTrack);
 
-  let time = $derived(jsTime ? JulianDate.fromDate(new Date(jsTime)) : null);
+  let time = $derived(
+    jsTime !== null ? JulianDate.fromDate(new Date(jsTime)) : null,
+  );
 
   let positions = $derived(
     time
