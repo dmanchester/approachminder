@@ -114,6 +114,7 @@ export function formatNumber(
   const numberFormat = new Intl.NumberFormat("en-US", {
     minimumFractionDigits: fractionDigits,
     maximumFractionDigits: fractionDigits,
+    signDisplay: "negative", // omit the minus sign from a negative number that rounds to zero
   });
 
   return numberFormat.format(value);

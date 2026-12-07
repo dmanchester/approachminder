@@ -26,6 +26,10 @@ describe("formatNumber()", () => {
     expect(formatNumber(0, 0)).toBe("0");
   });
 
+  test("should omit the minus sign when a negative number rounds to zero", () => {
+    expect(formatNumber(-0.04, 1)).toBe("0.0");
+  });
+
   test("should handle null", () => {
     expect(formatNumber(null, 1)).toBe("null");
   });
