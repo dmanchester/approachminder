@@ -15,22 +15,22 @@ const trajectoryCTime1 = "2026-01-02T00:01:15Z";
 const trajectoryDTime0 = "2026-01-02T00:01:30Z";
 const trajectoryDTime1 = "2026-01-02T00:02:15Z";
 
-const trajectoryA = constructTrajectory("foo", [
-  trajectoryATime0,
-  trajectoryATime1,
-]);
-const trajectoryB = constructTrajectory("bar", [
-  trajectoryBTime0,
-  trajectoryBTime1,
-]);
-const trajectoryC = constructTrajectory("baz", [
-  trajectoryCTime0,
-  trajectoryCTime1,
-]);
-const trajectoryD = constructTrajectory("baz", [
-  trajectoryDTime0,
-  trajectoryDTime1,
-]);
+const trajectoryA = constructTrajectory({
+  icao24: "foo",
+  times: [trajectoryATime0, trajectoryATime1],
+});
+const trajectoryB = constructTrajectory({
+  icao24: "bar",
+  times: [trajectoryBTime0, trajectoryBTime1],
+});
+const trajectoryC = constructTrajectory({
+  icao24: "baz",
+  times: [trajectoryCTime0, trajectoryCTime1],
+});
+const trajectoryD = constructTrajectory({
+  icao24: "baz",
+  times: [trajectoryDTime0, trajectoryDTime1],
+});
 
 const trajectoryCollection = new TrajectoryCollection([
   trajectoryA,

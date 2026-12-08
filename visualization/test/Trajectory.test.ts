@@ -20,7 +20,7 @@ const time0AsJulianDate = JulianDate.fromIso8601(time0);
 const time1AsJulianDate = JulianDate.fromIso8601(time1);
 const time2AsJulianDate = JulianDate.fromIso8601(time2);
 
-const basicTrajectory = constructTrajectory("foo", [time1, time2, time0]);
+const basicTrajectory = constructTrajectory({ times: [time1, time2, time0] });
 
 test("constructor should populate its Positions with a reference to itself", () => {
   expect(basicTrajectory.positions[0].trajectory).toBe(basicTrajectory);
