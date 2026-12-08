@@ -1,5 +1,7 @@
 import { aircraftLabel, formatNumber } from "../src/lib/utils/ui";
 
+import { constructTrajectory } from "./helpers";
+
 import { describe, expect, test } from "vitest";
 
 describe("formatNumber()", () => {
@@ -41,12 +43,12 @@ describe("formatNumber()", () => {
 
 describe("aircraftLabel()", () => {
   test("should return the callsign if there is one", () => {
-    expect(aircraftLabel({ callsign: "SKW4081", icao24: "a34fe6" })).toBe(
-      "SKW4081",
-    );
+    const trajectory = constructTrajectory({ callsign: "SKW4081" });
+    expect(aircraftLabel(trajectory)).toBe("SKW4081");
   });
 
   test("should return the ICAO 24-bit address if there is no callsign", () => {
-    expect(aircraftLabel({ callsign: null, icao24: "a34fe6" })).toBe("a34fe6");
+    const trajectory = constructTrajectory({ icao24: "a34fe6" });
+    expect(aircraftLabel(trajectory)).toBe("a34fe6");
   });
 });

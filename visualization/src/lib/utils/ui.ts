@@ -89,11 +89,10 @@ export function createCesiumEntity(
 }
 
 /**
- * Returns the label to show for an aircraft: its callsign or, if it has none, its ICAO 24-bit address.
+ * Returns the label to show for the aircraft flying a trajectory: the aircraft's callsign or, if it has none, its ICAO
+ * 24-bit address.
  */
-export function aircraftLabel(
-  trajectory: Pick<Trajectory, "callsign" | "icao24">,
-): string {
+export function aircraftLabel(trajectory: Trajectory): string {
   return trajectory.callsign ?? trajectory.icao24;
 }
 
