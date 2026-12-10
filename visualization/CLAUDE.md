@@ -1,7 +1,19 @@
-# Verifying changes
+## Verifying changes
 
 Before presenting or committing a change under `visualization/`, run both
 of these from `visualization/`, and make sure they pass:
 
 - `npm run check` (svelte-check, tsc, ESLint, Prettier)
 - `npm run test` (Vitest)
+
+## Comments
+
+In TypeScript and Svelte files under `visualization/`:
+
+- Wrap comments at 120 columns, filling each line before wrapping.
+  (Prettier wraps code at 80 columns but leaves comments alone.)
+  Leave a long URL unwrapped.
+- Refer to variables, parameters, properties and functions by their
+  bare names, without quotes or backticks (e.g., "If positionTemplates
+  is empty"). Use double quotes only for literal values and code
+  snippets (e.g., returns "null").
