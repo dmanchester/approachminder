@@ -1,5 +1,4 @@
 import { ApproachSegment } from "../model/ApproachSegment";
-import { type PositionTemplate } from "../model/PositionTemplate";
 import { Trajectory } from "../model/Trajectory";
 import { TrajectoryCollection } from "../model/TrajectoryCollection";
 import { type TrajectoryCollectionTemplate } from "../model/TrajectoryCollectionTemplate";
@@ -16,25 +15,23 @@ export function constructTrajectoryCollection(
   template: TrajectoryCollectionTemplate,
 ) {
   const trajectories = template.map((trajectoryTemplatePart) => {
-    const positionTemplates: Array<[string, PositionTemplate]> = Object.entries(
-      trajectoryTemplatePart.positions,
-    ).map(([time, positionTemplatePart]) => {
-      const approachSegmentTemplatePart = positionTemplatePart.approachSegment;
-      const approachSegment = approachSegmentTemplatePart
-        ? new ApproachSegment(
-            approachSegmentTemplatePart.airport,
-            approachSegmentTemplatePart.threshold,
-            approachSegmentTemplatePart.thresholdDistanceMeters,
-            approachSegmentTemplatePart.verticalDevMeters,
-            approachSegmentTemplatePart.horizontalDevMeters,
-            approachSegmentTemplatePart.normalizedEuclideanDistance,
-          )
-        : null;
+    const positionTemplates = trajectoryTemplatePart.positions.map(
+      (positionTemplatePart) => {
+        const approachSegmentTemplatePart =
+          positionTemplatePart.approachSegment;
+        const approachSegment = approachSegmentTemplatePart
+          ? new ApproachSegment(
+              approachSegmentTemplatePart.airport,
+              approachSegmentTemplatePart.threshold,
+              approachSegmentTemplatePart.thresholdDistanceMeters,
+              approachSegmentTemplatePart.verticalDevMeters,
+              approachSegmentTemplatePart.horizontalDevMeters,
+              approachSegmentTemplatePart.normalizedEuclideanDistance,
+            )
+          : null;
 
-      return [
-        time,
-        {
-          // a PositionTemplate
+        return {
+          time: positionTemplatePart.time,
           longitude: positionTemplatePart.longitude,
           latitude: positionTemplatePart.latitude,
           altitude: positionTemplatePart.altitude,
@@ -44,15 +41,15 @@ export function constructTrajectoryCollection(
           verticalRate: positionTemplatePart.verticalRate,
           squawk: positionTemplatePart.squawk,
           approachSegment,
-        },
-      ];
-    });
+        };
+      },
+    );
 
     return new Trajectory(
       trajectoryTemplatePart.icao24,
       trajectoryTemplatePart.callsign,
       trajectoryTemplatePart.category,
-      Object.fromEntries(positionTemplates),
+      positionTemplates,
     );
   });
 

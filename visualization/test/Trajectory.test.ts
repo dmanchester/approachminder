@@ -40,7 +40,7 @@ test("constructor should time-order its Positions", () => {
 
 test("constructor should throw if it receives no PositionTemplate instances", () => {
   expect(() => {
-    new Trajectory("foo", null, null, Object.fromEntries([]));
+    new Trajectory("foo", null, null, []);
   }).toThrow();
 });
 

@@ -21,9 +21,10 @@ describe("constructTrajectoryCollection()", () => {
       icao24: icao24A,
       callsign: callsignA,
       category: categoryA,
-      positions: {
+      positions: [
         // Intentionally passing positions in non-chronological order.
-        [timeA1]: {
+        {
+          time: timeA1,
           longitude: 7.7,
           latitude: 8.8,
           altitude: 9.9,
@@ -41,7 +42,8 @@ describe("constructTrajectoryCollection()", () => {
             normalizedEuclideanDistance: 4.5,
           },
         },
-        [timeA0]: {
+        {
+          time: timeA0,
           longitude: 1.1,
           latitude: 2.2,
           altitude: 3.3,
@@ -52,14 +54,15 @@ describe("constructTrajectoryCollection()", () => {
           squawk: "ABC",
           approachSegment: null,
         },
-      },
+      ],
     },
     {
       icao24: icao24B,
       callsign: callsignB,
       category: categoryB,
-      positions: {
-        "2023-01-02T00:00:01Z": {
+      positions: [
+        {
+          time: "2023-01-02T00:00:01Z",
           longitude: 7.7,
           latitude: 8.8,
           altitude: 9.9,
@@ -70,7 +73,7 @@ describe("constructTrajectoryCollection()", () => {
           squawk: "ABC",
           approachSegment: null,
         },
-      },
+      ],
     },
   ];
 
@@ -140,7 +143,7 @@ describe("constructTrajectoryCollection()", () => {
           icao24: icao24A,
           callsign: callsignA,
           category: categoryA,
-          positions: {},
+          positions: [],
         },
       ]);
     }).toThrow();

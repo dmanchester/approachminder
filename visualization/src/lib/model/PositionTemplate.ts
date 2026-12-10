@@ -9,14 +9,13 @@ import { type ApproachSegment } from "./ApproachSegment";
  * This type provides the mechanism by which client code can supply information to the Trajectory constructor for
  * constructing Position instances.
  *
- * This type includes all Position fields *except:*
+ * This type includes all Position fields *except* trajectory, which the Trajectory constructor provides.
  *
- *   * trajectory: The Trajectory constructor provides this information.
- *
- *   * time: The Trajectory constructor receives PositionTemplate via a time-keyed Object/Record. (So, it is trivial to
- *           match a PositionTemplate with the time to which it applies.)
+ * Each field here has the same type as its Position counterpart, with the exception of time: here, it is an ISO-8601
+ * value as a string; there, it is a JulianDate.
  */
 export type PositionTemplate = {
+  time: string;
   longitude: number;
   latitude: number;
   altitude: number;

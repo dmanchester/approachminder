@@ -26,17 +26,17 @@ export class Trajectory {
    * @param callsign The callsign the aircraft used.
    * @param category The aircraft's category. Is a simple toString() of the Scala AircraftCategory class, so values have
    * a trailing dollar sign (e.g., "Heavy$", "Small$").
-   * @param positionTemplates A time-keyed Record/Object of PositionTemplate values to use in constructing the
-   * Trajectory's Position instances. Must contain at least one entry, and the time must be in ISO-8601 format.
+   * @param positionTemplates The PositionTemplate values to use in constructing the Trajectory's Position instances.
+   * Must contain at least one entry.
    * @throws {Error} If positionTemplates is empty.
    */
   constructor(
     icao24: string,
     callsign: string | null,
     category: string | null,
-    positionTemplates: Record<string, PositionTemplate>,
+    positionTemplates: Array<PositionTemplate>,
   ) {
-    if (Object.keys(positionTemplates).length === 0) {
+    if (positionTemplates.length === 0) {
       throw new Error("positionTemplates must not be empty!");
     }
 
@@ -44,16 +44,14 @@ export class Trajectory {
     this.callsign = callsign;
     this.category = category;
 
-    const positions = Object.entries(positionTemplates).map(
-      ([timeIso8601, template]) => {
-        const time = JulianDate.fromIso8601(timeIso8601);
-        return new Position(
-          this /* Trajectory being constructed */,
-          time,
-          template,
-        );
-      },
-    );
+    const positions = positionTemplates.map((template) => {
+      const time = JulianDate.fromIso8601(template.time);
+      return new Position(
+        this /* Trajectory being constructed */,
+        time,
+        template,
+      );
+    });
 
     positions.sort((a, b) => JulianDate.compare(a.time, b.time));
 
