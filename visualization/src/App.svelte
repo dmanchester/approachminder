@@ -53,7 +53,7 @@
   //
   // However, using JulianDate leads to unnecessary Svelte re-rendering when the CesiumJS viewer is paused.
   //
-  // Even when paused, the viewer's clock continues to emit "onTick" events. They are for the same moment in time,
+  // Even when paused, the viewer's clock continues to emit onTick events. They are for the same moment in time,
   // represented by a new JulianDate instance on each tick.
   //
   // Svelte's change-detection logic compares the instances by reference equality. (It does not appear to support
@@ -143,8 +143,8 @@
         return;
       }
 
-      // TODO As above: if this component was torn down while the model was loading, the viewer is already destroyed, and
-      // the code below would likely fail with an "Uncaught (in promise)" console error. If that becomes bothersome,
+      // TODO As above: if this component was torn down while the model was loading, the viewer is already destroyed,
+      // and the code below would likely fail with an "Uncaught (in promise)" console error. If that becomes bothersome,
       // return here when viewer.isDestroyed().
 
       trajectoryCollection.trajectories.forEach((trajectory) => {
@@ -194,9 +194,8 @@
             ></b>
         </div>
         <!--
-          The space after "by" is written as &#32; because prettier-plugin-svelte
-          (4.1.1 and 4.2.0) deletes a literal space between text and an inline
-          element when the text follows a block element.
+          The space after "by" is written as &#32; because prettier-plugin-svelte (4.1.1 and 4.2.0) deletes a literal
+          space between text and an inline element when the text follows a block element.
         -->
         ADS-B data by&#32;<a href="https://opensky-network.org/" target="_blank"
           >OpenSky Network</a>

@@ -19,7 +19,7 @@ export class Trajectory {
   /**
    * Construct a Trajectory.
    *
-   * (For more information on the "icao24", "callsign", and "category" parameters below, see
+   * (For more information on the icao24, callsign, and category parameters below, see
    * https://openskynetwork.github.io/opensky-api/rest.html.)
    *
    * @param icao24 The 24-bit ICAO address (in hex form) of the transponder of the aircraft that flew the trajectory.

@@ -2,7 +2,7 @@ import { Trajectory } from "../src/lib/model/Trajectory";
 
 /**
  * Constructs a Trajectory for testing. Callers pass only the properties they care about; the rest are defaulted. The
- * trajectory gets one position per entry in `times`, with placeholder values for everything but the time.
+ * trajectory gets one position per entry in times, with placeholder values for everything but the time.
  */
 export function constructTrajectory(options: {
   icao24?: string;

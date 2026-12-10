@@ -80,7 +80,9 @@ export function createCesiumEntity(
 
   return new Entity({
     name: aircraftLabel(trajectory),
-    // TODO Add "availability"? Along lines of... availability: new Cesium.TimeIntervalCollection([ new Cesium.TimeInterval({ start: start, stop: stop }) ])
+    // TODO Add availability? Along lines of...
+    //
+    //   availability: new Cesium.TimeIntervalCollection([ new Cesium.TimeInterval({ start: start, stop: stop }) ])
     position: positionProperty,
     model: { uri: airplaneIonResource },
     // Automatically compute the orientation from the position.

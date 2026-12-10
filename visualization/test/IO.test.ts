@@ -112,7 +112,7 @@ describe("constructTrajectoryCollection()", () => {
 
   test("should, within a collection, construct a trajectory position correctly that has an approach segment", () => {
     // We don't generally bother re-testing the properties that were tested by the previous test. The exception is the
-    // boolean ("onGround"). The previous test checked "true"; this one checks "false".
+    // boolean (onGround). The previous test checked "true"; this one checks "false".
     expect(trajectoryA.positions[1].onGround).toBe(false);
     expect(trajectoryA.positions[1].approachSegment?.airport).toBe("GHI");
     expect(trajectoryA.positions[1].approachSegment?.threshold).toBe("JKL");
