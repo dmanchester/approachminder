@@ -9,7 +9,7 @@
   import { type Position } from "./lib/model/Position";
   import { type PositionWrapper } from "./lib/model/PositionWrapper";
   import { type Trajectory } from "./lib/model/Trajectory";
-  import { type TrajectoryCollectionTemplate } from "./lib/model/TrajectoryCollectionTemplate";
+  import { type TrajectoryCollectionData } from "./lib/model/TrajectoryCollectionData";
   import {
     aircraftLabel,
     configureViewer,
@@ -32,7 +32,7 @@
 
   // Hydrate the JSON-sourced data into "real" objects.
   const trajectoryCollection = constructTrajectoryCollection(
-    trajectoriesFromJSON as unknown as TrajectoryCollectionTemplate,
+    trajectoriesFromJSON as unknown as TrajectoryCollectionData,
   );
 
   let viewer: Viewer;

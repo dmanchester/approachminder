@@ -1,5 +1,5 @@
 import { constructTrajectoryCollection } from "../src/lib/services/io";
-import { type TrajectoryCollectionTemplate } from "../src/lib/model/TrajectoryCollectionTemplate";
+import { type TrajectoryCollectionData } from "../src/lib/model/TrajectoryCollectionData";
 
 import { JulianDate } from "cesium";
 
@@ -16,7 +16,7 @@ describe("constructTrajectoryCollection()", () => {
   const callsignB = "callsignB";
   const categoryB = "categoryB";
 
-  const template: TrajectoryCollectionTemplate = [
+  const data: TrajectoryCollectionData = [
     {
       icao24: icao24A,
       callsign: callsignA,
@@ -77,12 +77,12 @@ describe("constructTrajectoryCollection()", () => {
     },
   ];
 
-  const trajectoryCollection = constructTrajectoryCollection(template);
+  const trajectoryCollection = constructTrajectoryCollection(data);
 
   const trajectoryA = trajectoryCollection.trajectories[0];
   const trajectoryB = trajectoryCollection.trajectories[1];
 
-  test("should construct a collection of the correct size and with trajectories ordered as in the template", () => {
+  test("should construct a collection of the correct size and with trajectories ordered as in the data", () => {
     expect(trajectoryCollection.trajectories.length).toBe(2);
     expect(trajectoryA.icao24).toBe(icao24A);
     expect(trajectoryB.icao24).toBe(icao24B);
@@ -130,13 +130,13 @@ describe("constructTrajectoryCollection()", () => {
     ).toBe(4.5);
   });
 
-  test("should throw if the template is empty", () => {
+  test("should throw if there is no data", () => {
     expect(() => {
       constructTrajectoryCollection([]);
     }).toThrow();
   });
 
-  test("should throw if a trajectory in the template contains no positions", () => {
+  test("should throw if a trajectory in the data contains no positions", () => {
     expect(() => {
       constructTrajectoryCollection([
         {

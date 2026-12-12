@@ -1,54 +1,49 @@
 import { ApproachSegment } from "../model/ApproachSegment";
 import { Trajectory } from "../model/Trajectory";
 import { TrajectoryCollection } from "../model/TrajectoryCollection";
-import { type TrajectoryCollectionTemplate } from "../model/TrajectoryCollectionTemplate";
+import { type TrajectoryCollectionData } from "../model/TrajectoryCollectionData";
 
 /**
  * Construct a TrajectoryCollection instance.
  *
- * @param template The data to use in constructing the instance. Typically, a parse/import of file
+ * @param data The data to use in constructing the instance. Typically, a parse/import of file
  * "visualization/src/data.json".
- * @throws {Error} If template is empty (i.e., it contains no trajectories); or, if a trajectory in the template
- *                 contains no positions.
+ * @throws {Error} If data is empty (i.e., it contains no trajectories); or, if a trajectory in data contains no
+ *                 positions.
  */
-export function constructTrajectoryCollection(
-  template: TrajectoryCollectionTemplate,
-) {
-  const trajectories = template.map((trajectoryTemplatePart) => {
-    const positionTemplates = trajectoryTemplatePart.positions.map(
-      (positionTemplatePart) => {
-        const approachSegmentTemplatePart =
-          positionTemplatePart.approachSegment;
-        const approachSegment = approachSegmentTemplatePart
-          ? new ApproachSegment(
-              approachSegmentTemplatePart.airport,
-              approachSegmentTemplatePart.threshold,
-              approachSegmentTemplatePart.thresholdDistanceMeters,
-              approachSegmentTemplatePart.verticalDevMeters,
-              approachSegmentTemplatePart.horizontalDevMeters,
-              approachSegmentTemplatePart.normalizedEuclideanDistance,
-            )
-          : null;
+export function constructTrajectoryCollection(data: TrajectoryCollectionData) {
+  const trajectories = data.map((trajectoryData) => {
+    const positionTemplates = trajectoryData.positions.map((positionData) => {
+      const approachSegmentData = positionData.approachSegment;
+      const approachSegment = approachSegmentData
+        ? new ApproachSegment(
+            approachSegmentData.airport,
+            approachSegmentData.threshold,
+            approachSegmentData.thresholdDistanceMeters,
+            approachSegmentData.verticalDevMeters,
+            approachSegmentData.horizontalDevMeters,
+            approachSegmentData.normalizedEuclideanDistance,
+          )
+        : null;
 
-        return {
-          time: positionTemplatePart.time,
-          longitude: positionTemplatePart.longitude,
-          latitude: positionTemplatePart.latitude,
-          altitude: positionTemplatePart.altitude,
-          onGround: positionTemplatePart.onGround,
-          velocity: positionTemplatePart.velocity,
-          trueTrack: positionTemplatePart.trueTrack,
-          verticalRate: positionTemplatePart.verticalRate,
-          squawk: positionTemplatePart.squawk,
-          approachSegment,
-        };
-      },
-    );
+      return {
+        time: positionData.time,
+        longitude: positionData.longitude,
+        latitude: positionData.latitude,
+        altitude: positionData.altitude,
+        onGround: positionData.onGround,
+        velocity: positionData.velocity,
+        trueTrack: positionData.trueTrack,
+        verticalRate: positionData.verticalRate,
+        squawk: positionData.squawk,
+        approachSegment,
+      };
+    });
 
     return new Trajectory(
-      trajectoryTemplatePart.icao24,
-      trajectoryTemplatePart.callsign,
-      trajectoryTemplatePart.category,
+      trajectoryData.icao24,
+      trajectoryData.callsign,
+      trajectoryData.category,
       positionTemplates,
     );
   });
