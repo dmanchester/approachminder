@@ -27,8 +27,8 @@ export class Trajectory {
    * @param category The aircraft's category. Is a simple toString() of the Scala AircraftCategory class, so values have
    * a trailing dollar sign (e.g., "Heavy$", "Small$").
    * @param positionTemplates The PositionTemplate values to use in constructing the Trajectory's Position instances.
-   * Must contain at least one entry.
-   * @throws {Error} If positionTemplates is empty.
+   * Must contain at least one entry, and must not contain two or more entries with the same time.
+   * @throws {Error} If positionTemplates is empty, or if two or more of its entries have the same time.
    */
   constructor(
     icao24: string,
@@ -54,6 +54,15 @@ export class Trajectory {
     });
 
     positions.sort((a, b) => JulianDate.compare(a.time, b.time));
+
+    for (let i = 1; i < positions.length; i++) {
+      if (JulianDate.equals(positions[i - 1].time, positions[i].time)) {
+        const time = JulianDate.toIso8601(positions[i].time);
+        throw new Error(
+          `positionTemplates must not contain two or more entries with the same time (${time})!`,
+        );
+      }
+    }
 
     this.positions = positions;
   }

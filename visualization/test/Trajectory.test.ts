@@ -44,6 +44,13 @@ test("constructor should throw if it receives no PositionTemplate instances", ()
   }).toThrow();
 });
 
+test("constructor should throw if two PositionTemplate instances have the same time", () => {
+  expect(() => {
+    // Different strings, same time
+    constructTrajectory({ times: [time0, "2026-01-01T00:01:01.000Z"] });
+  }).toThrow();
+});
+
 test("earliestTime() should give the earliest time", () => {
   expect(basicTrajectory.earliestTime().equals(time0AsJulianDate)).toBeTruthy();
 });

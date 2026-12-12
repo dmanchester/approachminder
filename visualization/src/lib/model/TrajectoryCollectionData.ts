@@ -41,7 +41,7 @@ export type TrajectoryCollectionData = Array<{
  * @param data The data to use in constructing the instance. Typically, a parse/import of file
  * "visualization/src/data.json".
  * @throws {Error} If data is empty (i.e., it contains no trajectories); or, if a trajectory in data contains no
- *                 positions.
+ *                 positions, or two or more positions with the same time.
  */
 export function toTrajectoryCollection(data: TrajectoryCollectionData) {
   const trajectories = data.map((trajectoryData) => {
