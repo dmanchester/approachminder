@@ -1,11 +1,13 @@
-import { constructTrajectoryCollection } from "../src/lib/services/io";
-import { type TrajectoryCollectionData } from "../src/lib/model/TrajectoryCollectionData";
+import {
+  type TrajectoryCollectionData,
+  toTrajectoryCollection,
+} from "../src/lib/model/TrajectoryCollectionData";
 
 import { JulianDate } from "cesium";
 
 import { describe, expect, test } from "vitest";
 
-describe("constructTrajectoryCollection()", () => {
+describe("toTrajectoryCollection()", () => {
   const icao24A = "icao24A";
   const callsignA = "callsignA";
   const categoryA = "categoryA";
@@ -77,7 +79,7 @@ describe("constructTrajectoryCollection()", () => {
     },
   ];
 
-  const trajectoryCollection = constructTrajectoryCollection(data);
+  const trajectoryCollection = toTrajectoryCollection(data);
 
   const trajectoryA = trajectoryCollection.trajectories[0];
   const trajectoryB = trajectoryCollection.trajectories[1];
@@ -132,13 +134,13 @@ describe("constructTrajectoryCollection()", () => {
 
   test("should throw if there is no data", () => {
     expect(() => {
-      constructTrajectoryCollection([]);
+      toTrajectoryCollection([]);
     }).toThrow();
   });
 
   test("should throw if a trajectory in the data contains no positions", () => {
     expect(() => {
-      constructTrajectoryCollection([
+      toTrajectoryCollection([
         {
           icao24: icao24A,
           callsign: callsignA,
