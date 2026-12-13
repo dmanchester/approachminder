@@ -25,9 +25,10 @@ export class Trajectory {
    * @param icao24 The 24-bit ICAO address (in hex form) of the transponder of the aircraft that flew the trajectory.
    * @param callsign The callsign the aircraft used.
    * @param category The aircraft's category. Is a simple toString() of the Scala AircraftCategory class, so values have
-   * a trailing dollar sign (e.g., "Heavy$", "Small$").
+   *                 a trailing dollar sign (e.g., "Heavy$", "Small$").
    * @param positionTemplates The PositionTemplate values to use in constructing the Trajectory's Position instances.
-   * Must contain at least one entry, and must not contain two or more entries with the same time.
+   *                          Must contain at least one entry, and must not contain two or more entries with the same
+   *                          time.
    * @throws {Error} If positionTemplates is empty, or if two or more of its entries have the same time.
    */
   constructor(

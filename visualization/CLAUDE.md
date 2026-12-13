@@ -17,3 +17,6 @@ In TypeScript and Svelte files under `visualization/`:
   bare names, without quotes or backticks (e.g., "If positionTemplates
   is empty"). Use double quotes only for literal values and code
   snippets (e.g., returns "null").
+- When the description of a JSDoc block tag (@param, @returns, @throws,
+  etc.) runs onto more lines, indent them to start where the description's
+  first line starts. (@example is an exception: its content is code.)
