@@ -28,7 +28,6 @@
   const useBingImagery = urlParams.get("bing") === "true";
 
   const maxThresholdDistanceMetersForApproach = 10000;
-  const windowDuration = 60; // seconds
 
   Ion.defaultAccessToken = approachMinderConfig.cesiumIon.accessToken;
 
@@ -73,7 +72,7 @@
 
   let positions = $derived(
     time
-      ? trajectoryCollection.latestPositionsWithinWindow(time, windowDuration)
+      ? trajectoryCollection.latestPositionsAsOf(time)
       : new Array<Position>(),
   );
 
@@ -108,9 +107,11 @@
       const position = positions.find(
         (position) => position.trajectory.icao24 === icao24ToTrack,
       );
-      if (position) {
-        viewer.trackedEntity = trajectoriesToEntities.get(position.trajectory);
-      } // TODO In the "else" case, should we clear viewer.trackedEntity?
+      // If the aircraft to track isn't in flight at this time, stop tracking it. icao24ToTrack is unchanged, so if the
+      // user moves the clock back to when the aircraft was in flight, this tracks it again.
+      viewer.trackedEntity = position
+        ? trajectoriesToEntities.get(position.trajectory)
+        : undefined;
     }
   });
 

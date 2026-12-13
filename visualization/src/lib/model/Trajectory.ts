@@ -79,27 +79,20 @@ export class Trajectory {
   }
 
   /**
-   * Get the latest position of this trajectory within a time window (if there are any positions within the window;
-   * otherwise, return `undefined`).
+   * Get the latest position of this trajectory as of a time: the latest position at or before it. If the trajectory
+   * isn't in progress at that time (i.e., the time is before the earliest position or after the latest one), return
+   * undefined.
    *
-   * The start and end times of the window are considered "within" it.
-   *
-   * @param endTime The end time of the window.
-   * @param duration The duration of the window. (The start time is calculated using this duration.)
+   * @param time The time.
    */
-  latestPositionWithinWindow(
-    endTime: JulianDate,
-    duration: number,
-  ): Position | undefined {
-    const startTime = JulianDate.addSeconds(
-      endTime,
-      -1 * duration,
-      new JulianDate(),
-    );
-    return this.positions.findLast(
-      (tbp) =>
-        JulianDate.lessThanOrEquals(startTime, tbp.time) &&
-        JulianDate.lessThanOrEquals(tbp.time, endTime),
+  latestPositionAsOf(time: JulianDate): Position | undefined {
+    if (JulianDate.greaterThan(time, this.latestTime())) {
+      return undefined;
+    }
+
+    // If time is before the earliest position, findLast() finds nothing and returns undefined.
+    return this.positions.findLast((position) =>
+      JulianDate.lessThanOrEquals(position.time, time),
     );
   }
 }

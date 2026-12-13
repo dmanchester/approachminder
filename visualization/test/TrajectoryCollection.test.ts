@@ -14,6 +14,8 @@ const trajectoryCTime0 = "2026-01-02T00:01:10Z";
 const trajectoryCTime1 = "2026-01-02T00:01:15Z";
 const trajectoryDTime0 = "2026-01-02T00:01:30Z";
 const trajectoryDTime1 = "2026-01-02T00:02:15Z";
+const trajectoryETime0 = "2026-01-02T00:01:50Z";
+const trajectoryETime1 = "2026-01-02T00:02:05Z";
 
 const trajectoryA = constructTrajectory({
   icao24: "foo",
@@ -31,24 +33,39 @@ const trajectoryD = constructTrajectory({
   icao24: "baz",
   times: [trajectoryDTime0, trajectoryDTime1],
 });
+const trajectoryE = constructTrajectory({
+  icao24: "qux",
+  times: [trajectoryETime0, trajectoryETime1],
+});
 
 const trajectoryCollection = new TrajectoryCollection([
   trajectoryA,
   trajectoryB,
   trajectoryC,
   trajectoryD,
+  trajectoryE,
 ]);
 
 test("class should retain the ordering of the trajectories as supplied to the constructor", () => {
   const icao24Values = trajectoryCollection.trajectories.map(
     (trajectory) => trajectory.icao24,
   );
-  expect(icao24Values).toEqual(["foo", "bar", "baz", "baz"]);
+  expect(icao24Values).toEqual(["foo", "bar", "baz", "baz", "qux"]);
 });
 
 test("constructor should throw if it receives no Trajectory instances", () => {
   expect(() => {
     new TrajectoryCollection([]);
+  }).toThrow();
+});
+
+test("constructor should throw if two trajectories of the same aircraft overlap in time", () => {
+  const overlappingTrajectory = constructTrajectory({
+    icao24: "baz",
+    times: [trajectoryCTime1, "2026-01-02T00:01:20Z"],
+  }); // starts at the time trajectoryC ends
+  expect(() => {
+    new TrajectoryCollection([trajectoryC, overlappingTrajectory]);
   }).toThrow();
 });
 
@@ -68,40 +85,40 @@ test("latestTime() should give the latest time of any trajectory", () => {
   ).toBeTruthy();
 });
 
-describe("latestPositionsWithinWindow()", () => {
-  const latestPositions = trajectoryCollection.latestPositionsWithinWindow(
+describe("latestPositionsAsOf()", () => {
+  // At this time: foo's trajectory has ended; bar's hasn't started; of baz's two, C has ended and D is in progress;
+  // qux's is in progress.
+  const latestPositions = trajectoryCollection.latestPositionsAsOf(
     JulianDate.fromIso8601("2026-01-02T00:02:00Z"),
-    60,
   );
 
-  test("should include the latest position in the window from an aircraft's single trajectory in the collection", () => {
-    const filteredPositions = latestPositions.filter(
-      (position) => position.trajectory.icao24 === "foo",
+  function latestPositionsOf(icao24: string) {
+    return latestPositions.filter(
+      (position) => position.trajectory.icao24 === icao24,
     );
-    expect(filteredPositions.length).toBe(1);
+  }
+
+  test("should include the latest position of an aircraft with a single trajectory in progress", () => {
+    const positions = latestPositionsOf("qux");
+    expect(positions.length).toBe(1);
     expect(
-      filteredPositions[0].time.equals(
-        JulianDate.fromIso8601(trajectoryATime1),
-      ),
+      positions[0].time.equals(JulianDate.fromIso8601(trajectoryETime0)),
     ).toBeTruthy();
   });
 
-  test("should include the latest position in the window across all of an aircraft's multiple trajectories in the collection", () => {
-    const filteredPositions = latestPositions.filter(
-      (position) => position.trajectory.icao24 === "baz",
-    );
-    expect(filteredPositions.length).toBe(1);
+  test("should include the latest position of the trajectory in progress of an aircraft with several", () => {
+    const positions = latestPositionsOf("baz");
+    expect(positions.length).toBe(1);
     expect(
-      filteredPositions[0].time.equals(
-        JulianDate.fromIso8601(trajectoryDTime0),
-      ),
+      positions[0].time.equals(JulianDate.fromIso8601(trajectoryDTime0)),
     ).toBeTruthy();
   });
 
-  test("should not reflect an aircraft that does not have a trajectory intersecting the window", () => {
-    const filteredPositions = latestPositions.filter(
-      (position) => position.trajectory.icao24 === "bar",
-    );
-    expect(filteredPositions.length).toBe(0);
+  test("should not include an aircraft whose trajectory has ended", () => {
+    expect(latestPositionsOf("foo").length).toBe(0);
+  });
+
+  test("should not include an aircraft whose trajectory hasn't started", () => {
+    expect(latestPositionsOf("bar").length).toBe(0);
   });
 });

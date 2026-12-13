@@ -8,6 +8,8 @@ import {
   JulianDate,
   SampledPositionProperty,
   Terrain,
+  TimeInterval,
+  TimeIntervalCollection,
   VelocityOrientationProperty,
   Viewer,
 } from "cesium";
@@ -80,9 +82,14 @@ export function createCesiumEntity(
 
   return new Entity({
     name: aircraftLabel(trajectory),
-    // TODO Add availability? Along lines of...
-    //
-    //   availability: new Cesium.TimeIntervalCollection([ new Cesium.TimeInterval({ start: start, stop: stop }) ])
+    // Show the aircraft from its first report through its final one, as TrajectoryCollection.latestPositionsAsOf()
+    // does.
+    availability: new TimeIntervalCollection([
+      new TimeInterval({
+        start: trajectory.earliestTime(),
+        stop: trajectory.latestTime(),
+      }),
+    ]),
     position: positionProperty,
     model: { uri: airplaneIonResource },
     // Automatically compute the orientation from the position.

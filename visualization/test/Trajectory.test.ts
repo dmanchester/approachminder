@@ -59,36 +59,35 @@ test("latestTime() should give the latest time", () => {
   expect(basicTrajectory.latestTime().equals(time2AsJulianDate)).toBeTruthy();
 });
 
-describe("latestPositionWithinWindow()", () => {
-  test("should return undefined when there's no Position within the window", () => {
-    const position = basicTrajectory.latestPositionWithinWindow(
-      JulianDate.fromIso8601("2026-01-01T00:03:01Z"),
-      60,
-    ); // window starts after time2
+describe("latestPositionAsOf()", () => {
+  test("should return undefined for a time before the earliest Position", () => {
+    const position = basicTrajectory.latestPositionAsOf(
+      JulianDate.fromIso8601("2026-01-01T00:01:00Z"),
+    );
     expect(position).toBeUndefined();
   });
 
-  test("should return the latest Position when there are multiple within the window", () => {
-    const position = basicTrajectory.latestPositionWithinWindow(
+  test("should return the earliest Position for its own time", () => {
+    const position = basicTrajectory.latestPositionAsOf(time0AsJulianDate);
+    expect(position!.time.equals(time0AsJulianDate)).toBeTruthy();
+  });
+
+  test("should return the latest Position before a time between Positions", () => {
+    const position = basicTrajectory.latestPositionAsOf(
       JulianDate.fromIso8601("2026-01-01T00:01:11Z"),
-      20,
-    ); // window includes time0 and time1
-    expect(position?.time.equals(time1AsJulianDate)).toBeTruthy();
+    ); // between time1 and time2
+    expect(position!.time.equals(time1AsJulianDate)).toBeTruthy();
   });
 
-  test("should return a Position from the window's end time", () => {
-    const position = basicTrajectory.latestPositionWithinWindow(
-      JulianDate.fromIso8601(time0),
-      10,
-    ); // window ends at time0
-    expect(position?.time.equals(time0AsJulianDate)).toBeTruthy();
+  test("should return the latest Position for its own time", () => {
+    const position = basicTrajectory.latestPositionAsOf(time2AsJulianDate);
+    expect(position!.time.equals(time2AsJulianDate)).toBeTruthy();
   });
 
-  test("should return a Position from the window's start time", () => {
-    const position = basicTrajectory.latestPositionWithinWindow(
-      JulianDate.fromIso8601("2026-01-01T00:01:51Z"),
-      20,
-    ); // window starts at time2
-    expect(position?.time.equals(time2AsJulianDate)).toBeTruthy();
+  test("should return undefined for a time after the latest Position", () => {
+    const position = basicTrajectory.latestPositionAsOf(
+      JulianDate.fromIso8601("2026-01-01T00:01:32Z"),
+    ); // one second after time2
+    expect(position).toBeUndefined();
   });
 });
