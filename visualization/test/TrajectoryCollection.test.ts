@@ -46,43 +46,49 @@ const trajectoryCollection = new TrajectoryCollection([
   trajectoryE,
 ]);
 
-test("class should retain the ordering of the trajectories as supplied to the constructor", () => {
-  const icao24Values = trajectoryCollection.trajectories.map(
-    (trajectory) => trajectory.icao24,
-  );
-  expect(icao24Values).toEqual(["foo", "bar", "baz", "baz", "qux"]);
+describe("constructor", () => {
+  test("should retain the ordering of the trajectories as supplied", () => {
+    const icao24Values = trajectoryCollection.trajectories.map(
+      (trajectory) => trajectory.icao24,
+    );
+    expect(icao24Values).toEqual(["foo", "bar", "baz", "baz", "qux"]);
+  });
+
+  test("should throw if it receives no Trajectory instances", () => {
+    expect(() => {
+      new TrajectoryCollection([]);
+    }).toThrow();
+  });
+
+  test("should throw if two trajectories of the same aircraft overlap in time", () => {
+    const overlappingTrajectory = constructTrajectory({
+      icao24: "baz",
+      times: [trajectoryCTime1, "2026-01-02T00:01:20Z"],
+    }); // starts at the time trajectoryC ends
+    expect(() => {
+      new TrajectoryCollection([trajectoryC, overlappingTrajectory]);
+    }).toThrow();
+  });
 });
 
-test("constructor should throw if it receives no Trajectory instances", () => {
-  expect(() => {
-    new TrajectoryCollection([]);
-  }).toThrow();
+describe("earliestTime()", () => {
+  test("should give the earliest time of any trajectory", () => {
+    expect(
+      trajectoryCollection
+        .earliestTime()
+        .equals(JulianDate.fromIso8601(trajectoryATime0)),
+    ).toBeTruthy();
+  });
 });
 
-test("constructor should throw if two trajectories of the same aircraft overlap in time", () => {
-  const overlappingTrajectory = constructTrajectory({
-    icao24: "baz",
-    times: [trajectoryCTime1, "2026-01-02T00:01:20Z"],
-  }); // starts at the time trajectoryC ends
-  expect(() => {
-    new TrajectoryCollection([trajectoryC, overlappingTrajectory]);
-  }).toThrow();
-});
-
-test("earliestTime() should give the earliest time of any trajectory", () => {
-  expect(
-    trajectoryCollection
-      .earliestTime()
-      .equals(JulianDate.fromIso8601(trajectoryATime0)),
-  ).toBeTruthy();
-});
-
-test("latestTime() should give the latest time of any trajectory", () => {
-  expect(
-    trajectoryCollection
-      .latestTime()
-      .equals(JulianDate.fromIso8601(trajectoryBTime1)),
-  ).toBeTruthy();
+describe("latestTime()", () => {
+  test("should give the latest time of any trajectory", () => {
+    expect(
+      trajectoryCollection
+        .latestTime()
+        .equals(JulianDate.fromIso8601(trajectoryBTime1)),
+    ).toBeTruthy();
+  });
 });
 
 describe("latestPositionsAsOf()", () => {

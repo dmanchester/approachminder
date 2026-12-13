@@ -22,41 +22,49 @@ const time2AsJulianDate = JulianDate.fromIso8601(time2);
 
 const basicTrajectory = constructTrajectory({ times: [time1, time2, time0] });
 
-test("constructor should populate its Positions with a reference to itself", () => {
-  expect(basicTrajectory.positions[0].trajectory).toBe(basicTrajectory);
+describe("constructor", () => {
+  test("should populate its Positions with a reference to itself", () => {
+    expect(basicTrajectory.positions[0].trajectory).toBe(basicTrajectory);
+  });
+
+  test("should time-order its Positions", () => {
+    expect(
+      basicTrajectory.positions[0].time.equals(time0AsJulianDate),
+    ).toBeTruthy();
+    expect(
+      basicTrajectory.positions[1].time.equals(time1AsJulianDate),
+    ).toBeTruthy();
+    expect(
+      basicTrajectory.positions[2].time.equals(time2AsJulianDate),
+    ).toBeTruthy();
+  });
+
+  test("should throw if it receives no PositionTemplate instances", () => {
+    expect(() => {
+      new Trajectory("foo", null, null, []);
+    }).toThrow();
+  });
+
+  test("should throw if two PositionTemplate instances have the same time", () => {
+    expect(() => {
+      // Different strings, same time
+      constructTrajectory({ times: [time0, "2026-01-01T00:01:01.000Z"] });
+    }).toThrow();
+  });
 });
 
-test("constructor should time-order its Positions", () => {
-  expect(
-    basicTrajectory.positions[0].time.equals(time0AsJulianDate),
-  ).toBeTruthy();
-  expect(
-    basicTrajectory.positions[1].time.equals(time1AsJulianDate),
-  ).toBeTruthy();
-  expect(
-    basicTrajectory.positions[2].time.equals(time2AsJulianDate),
-  ).toBeTruthy();
+describe("earliestTime()", () => {
+  test("should give the earliest time", () => {
+    expect(
+      basicTrajectory.earliestTime().equals(time0AsJulianDate),
+    ).toBeTruthy();
+  });
 });
 
-test("constructor should throw if it receives no PositionTemplate instances", () => {
-  expect(() => {
-    new Trajectory("foo", null, null, []);
-  }).toThrow();
-});
-
-test("constructor should throw if two PositionTemplate instances have the same time", () => {
-  expect(() => {
-    // Different strings, same time
-    constructTrajectory({ times: [time0, "2026-01-01T00:01:01.000Z"] });
-  }).toThrow();
-});
-
-test("earliestTime() should give the earliest time", () => {
-  expect(basicTrajectory.earliestTime().equals(time0AsJulianDate)).toBeTruthy();
-});
-
-test("latestTime() should give the latest time", () => {
-  expect(basicTrajectory.latestTime().equals(time2AsJulianDate)).toBeTruthy();
+describe("latestTime()", () => {
+  test("should give the latest time", () => {
+    expect(basicTrajectory.latestTime().equals(time2AsJulianDate)).toBeTruthy();
+  });
 });
 
 describe("latestPositionAsOf()", () => {
