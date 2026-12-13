@@ -1,5 +1,7 @@
 import { type ApproachSegment } from "./ApproachSegment";
 
+import { type JulianDate } from "cesium";
+
 /**
  * The PositionTemplate type facilitates the creation of Position instances.
  *
@@ -10,12 +12,9 @@ import { type ApproachSegment } from "./ApproachSegment";
  * constructing Position instances.
  *
  * This type includes all Position fields *except* trajectory, which the Trajectory constructor provides.
- *
- * Each field here has the same type as its Position counterpart, with the exception of time: here, it is an ISO-8601
- * value as a string; there, it is a JulianDate.
  */
 export type PositionTemplate = {
-  time: string;
+  time: JulianDate;
   longitude: number;
   latitude: number;
   altitude: number;

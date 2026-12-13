@@ -2,6 +2,8 @@ import { ApproachSegment } from "./ApproachSegment";
 import { Trajectory } from "./Trajectory";
 import { TrajectoryCollection } from "./TrajectoryCollection";
 
+import { JulianDate } from "cesium";
+
 /**
  * The TrajectoryCollectionData type facilitates the creation of TrajectoryCollection instances.
  *
@@ -59,7 +61,7 @@ export function toTrajectoryCollection(data: TrajectoryCollectionData) {
         : null;
 
       return {
-        time: positionData.time,
+        time: JulianDate.fromIso8601(positionData.time),
         longitude: positionData.longitude,
         latitude: positionData.latitude,
         altitude: positionData.altitude,

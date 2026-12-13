@@ -1,5 +1,7 @@
 import { Trajectory } from "../src/lib/model/Trajectory";
 
+import { JulianDate } from "cesium";
+
 /**
  * Constructs a Trajectory for testing. Callers pass only the properties they care about; the rest are defaulted. The
  * trajectory gets one position per entry in times, with placeholder values for everything but the time.
@@ -14,7 +16,7 @@ export function constructTrajectory(options: {
   const times = options.times ?? ["2026-01-01T00:00:00Z"];
 
   const positionTemplates = times.map((time) => ({
-    time,
+    time: JulianDate.fromIso8601(time),
     longitude: 0,
     latitude: 0,
     altitude: 0,

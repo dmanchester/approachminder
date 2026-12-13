@@ -44,14 +44,10 @@ export class Trajectory {
     this.callsign = callsign;
     this.category = category;
 
-    const positions = positionTemplates.map((template) => {
-      const time = JulianDate.fromIso8601(template.time);
-      return new Position(
-        this /* Trajectory being constructed */,
-        time,
-        template,
-      );
-    });
+    const positions = positionTemplates.map(
+      (template) =>
+        new Position(this /* Trajectory being constructed */, template),
+    );
 
     positions.sort((a, b) => JulianDate.compare(a.time, b.time));
 

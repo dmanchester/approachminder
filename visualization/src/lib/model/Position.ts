@@ -22,13 +22,9 @@ export class Position {
   readonly squawk: string | null;
   readonly approachSegment: ApproachSegment | null;
 
-  constructor(
-    trajectory: Trajectory,
-    time: JulianDate,
-    template: PositionTemplate,
-  ) {
+  constructor(trajectory: Trajectory, template: PositionTemplate) {
     this.trajectory = trajectory;
-    this.time = time;
+    this.time = template.time;
     this.longitude = template.longitude;
     this.latitude = template.latitude;
     this.altitude = template.altitude;
