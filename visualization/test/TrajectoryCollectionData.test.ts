@@ -1,7 +1,7 @@
 import {
   type TrajectoryCollectionData,
   toTrajectoryCollection,
-} from "../src/lib/model/TrajectoryCollectionData";
+} from "../src/model/TrajectoryCollectionData";
 
 import { JulianDate } from "cesium";
 

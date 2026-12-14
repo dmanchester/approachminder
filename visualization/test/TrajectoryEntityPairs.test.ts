@@ -1,4 +1,4 @@
-import { TrajectoryEntityPairs } from "../src/lib/utils/TrajectoryEntityPairs";
+import { TrajectoryEntityPairs } from "../src/utils/TrajectoryEntityPairs";
 
 import { Entity } from "cesium";
 

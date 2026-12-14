@@ -4,21 +4,21 @@
   import { type Entity, Ion, IonResource, JulianDate, Viewer } from "cesium";
   import "cesium/Build/Cesium/Widgets/widgets.css";
 
-  import AircraftTable from "./lib/components/AircraftTable.svelte";
-  import { type Position } from "./lib/model/Position";
-  import { type PositionWrapper } from "./lib/model/PositionWrapper";
-  import { type Trajectory } from "./lib/model/Trajectory";
+  import AircraftTable from "./components/AircraftTable.svelte";
+  import { type Position } from "./model/Position";
+  import { type PositionWrapper } from "./model/PositionWrapper";
+  import { type Trajectory } from "./model/Trajectory";
   import {
     type TrajectoryCollectionData,
     toTrajectoryCollection,
-  } from "./lib/model/TrajectoryCollectionData";
-  import { TrajectoryEntityPairs } from "./lib/utils/TrajectoryEntityPairs";
+  } from "./model/TrajectoryCollectionData";
+  import { TrajectoryEntityPairs } from "./utils/TrajectoryEntityPairs";
   import {
     aircraftLabel,
     configureViewer,
     createCesiumEntity,
     viewerOptions,
-  } from "./lib/utils/ui";
+  } from "./utils/ui";
 
   import { partition } from "lodash";
 

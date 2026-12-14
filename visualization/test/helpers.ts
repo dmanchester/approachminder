@@ -1,4 +1,4 @@
-import { Trajectory } from "../src/lib/model/Trajectory";
+import { Trajectory } from "../src/model/Trajectory";
 
 import { JulianDate } from "cesium";
 

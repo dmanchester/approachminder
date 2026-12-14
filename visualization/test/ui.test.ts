@@ -1,4 +1,4 @@
-import { aircraftLabel, formatNumber } from "../src/lib/utils/ui";
+import { aircraftLabel, formatNumber } from "../src/utils/ui";
 
 import { constructTrajectory } from "./helpers";
 
