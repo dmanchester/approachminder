@@ -1,7 +1,7 @@
 <script lang="ts">
   import { onMount } from "svelte";
   import { SplitPane } from "@rich_harris/svelte-split-pane";
-  import { Entity, Ion, IonResource, JulianDate, Viewer } from "cesium";
+  import { type Entity, Ion, IonResource, JulianDate, Viewer } from "cesium";
   import "cesium/Build/Cesium/Widgets/widgets.css";
 
   import AircraftTable from "./lib/components/AircraftTable.svelte";
@@ -12,6 +12,7 @@
     type TrajectoryCollectionData,
     toTrajectoryCollection,
   } from "./lib/model/TrajectoryCollectionData";
+  import { TrajectoryEntityPairs } from "./lib/utils/TrajectoryEntityPairs";
   import {
     aircraftLabel,
     configureViewer,
@@ -37,13 +38,12 @@
   );
 
   let viewer: Viewer;
-  // eslint-disable-next-line svelte/prefer-svelte-reactivity
-  const trajectoriesToEntities = new Map<Trajectory, Entity>();
-  // Regarding initialization/population of the above variables *not* occurring here:
+  let trajectoryEntityPairs: TrajectoryEntityPairs;
+  // Regarding initialization of the above variables *not* occurring here:
   //
   //   * viewer: Can only be initialized in the onMount() handler.
   //
-  //   * trajectoriesToEntities: Population involves an asynchronous call--IonResource.fromAssetId()--which can't be
+  //   * trajectoryEntityPairs: Initialization involves an asynchronous call--IonResource.fromAssetId()--which can't be
   //     done here.
 
   let initialized = $state(false);
@@ -64,7 +64,13 @@
   // By instead using a number-based representation of time, we enable Svelte to correctly determine when the moment in
   // time has actually changed.
 
-  let icao24ToTrack = $state(approachMinderConfig.firstICAO24ToTrack);
+  // The aircraft the user has selected, in the table or the 3D view. null if none.
+  let icao24ToTrack: string | null = $state(
+    approachMinderConfig.firstICAO24ToTrack,
+  );
+
+  // Whether this component itself is setting viewer.trackedEntity, as opposed to the user doing so in the 3D view.
+  let settingTrackedEntity = false;
 
   let time = $derived(
     jsTime !== null ? JulianDate.fromDate(new Date(jsTime)) : null,
@@ -103,15 +109,17 @@
   $effect(() => {
     // Change the tracked entity.
     if (initialized) {
-      // apply this effect only once viewer has been initialized and trajectoriesToEntities has been populated
+      // apply this effect only once viewer and trajectoryEntityPairs have been initialized
       const position = positions.find(
         (position) => position.trajectory.icao24 === icao24ToTrack,
       );
       // If the aircraft to track isn't in flight at this time, stop tracking it. icao24ToTrack is unchanged, so if the
       // user moves the clock back to when the aircraft was in flight, this tracks it again.
+      settingTrackedEntity = true;
       viewer.trackedEntity = position
-        ? trajectoriesToEntities.get(position.trajectory)
+        ? trajectoryEntityPairs.entityFor(position.trajectory)
         : undefined;
+      settingTrackedEntity = false;
     }
   });
 
@@ -150,10 +158,28 @@
       // and the code below would likely fail with an "Uncaught (in promise)" console error. If that becomes bothersome,
       // return here when viewer.isDestroyed().
 
-      trajectoryCollection.trajectories.forEach((trajectory) => {
-        const entity = createCesiumEntity(trajectory, airplaneIonResource);
+      trajectoryEntityPairs = new TrajectoryEntityPairs(
+        trajectoryCollection.trajectories.map(
+          (trajectory): [Trajectory, Entity] => [
+            trajectory,
+            createCesiumEntity(trajectory, airplaneIonResource),
+          ],
+        ),
+      );
+      trajectoryEntityPairs.entities().forEach((entity) => {
         viewer.entities.add(entity);
-        trajectoriesToEntities.set(trajectory, entity);
+      });
+
+      // When the user starts tracking an aircraft in the 3D view (by double-clicking it, or with the info box's camera
+      // button), select it, as clicking it in the table does. When the user stops tracking (by double-clicking empty
+      // space, or with the camera button), clear the selection.
+      viewer.trackedEntityChanged.addEventListener((entity) => {
+        if (settingTrackedEntity) {
+          return;
+        }
+
+        icao24ToTrack =
+          trajectoryEntityPairs.trajectoryFor(entity)?.icao24 ?? null;
       });
 
       viewer.clock.onTick.addEventListener(() => {
