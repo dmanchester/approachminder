@@ -48,7 +48,7 @@
 
   let initialized = $state(false);
 
-  let jsTime: number | null = $state(null); // milliseconds since the epoch (see https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Date/getTime)
+  let jsTime: number | undefined = $state(); // milliseconds since the epoch (see https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Date/getTime)
   // It would be preferable if this were a JulianDate, the type used natively by the CesiumJS viewer (and indeed,
   // through commit f796071c, this code relied on a JulianDate).
   //
@@ -64,8 +64,8 @@
   // By instead using a number-based representation of time, we enable Svelte to correctly determine when the moment in
   // time has actually changed.
 
-  // The aircraft the user has selected, in the table or the 3D view. null if none.
-  let icao24ToTrack: string | null = $state(
+  // The aircraft the user has selected, in the table or the 3D view. undefined if none.
+  let icao24ToTrack: string | undefined = $state(
     approachMinderConfig.firstICAO24ToTrack,
   );
 
@@ -73,7 +73,7 @@
   let settingTrackedEntity = false;
 
   let time = $derived(
-    jsTime !== null ? JulianDate.fromDate(new Date(jsTime)) : null,
+    jsTime !== undefined ? JulianDate.fromDate(new Date(jsTime)) : undefined,
   );
 
   let positions = $derived(
@@ -178,8 +178,7 @@
           return;
         }
 
-        icao24ToTrack =
-          trajectoryEntityPairs.trajectoryFor(entity)?.icao24 ?? null;
+        icao24ToTrack = trajectoryEntityPairs.trajectoryFor(entity)?.icao24;
       });
 
       viewer.clock.onTick.addEventListener(() => {

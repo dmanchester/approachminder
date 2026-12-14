@@ -7,7 +7,7 @@
   interface Props {
     positionWrappers: Array<PositionWrapper>;
     showApproachSegments: boolean;
-    icao24ToTrack: string | null;
+    icao24ToTrack: string | undefined;
   }
 
   let {
