@@ -16,11 +16,11 @@ export class Position {
   readonly latitude: number;
   readonly altitude: number;
   readonly onGround: boolean;
-  readonly velocity: number | null;
-  readonly trueTrack: number | null;
-  readonly verticalRate: number | null;
-  readonly squawk: string | null;
-  readonly approachSegment: ApproachSegment | null;
+  readonly velocity: number | undefined;
+  readonly trueTrack: number | undefined;
+  readonly verticalRate: number | undefined;
+  readonly squawk: string | undefined;
+  readonly approachSegment: ApproachSegment | undefined;
 
   constructor(trajectory: Trajectory, template: PositionTemplate) {
     this.trajectory = trajectory;

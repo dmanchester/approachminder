@@ -12,7 +12,6 @@ export function constructTrajectory(options: {
   times?: Array<string>;
 }): Trajectory {
   const icao24 = options.icao24 ?? "abc123";
-  const callsign = options.callsign ?? null;
   const times = options.times ?? ["2026-01-01T00:00:00Z"];
 
   const positionTemplates = times.map((time) => ({
@@ -21,12 +20,12 @@ export function constructTrajectory(options: {
     latitude: 0,
     altitude: 0,
     onGround: false,
-    velocity: null,
-    trueTrack: null,
-    verticalRate: null,
-    squawk: null,
-    approachSegment: null,
+    velocity: undefined,
+    trueTrack: undefined,
+    verticalRate: undefined,
+    squawk: undefined,
+    approachSegment: undefined,
   }));
 
-  return new Trajectory(icao24, callsign, null, positionTemplates);
+  return new Trajectory(icao24, options.callsign, undefined, positionTemplates);
 }

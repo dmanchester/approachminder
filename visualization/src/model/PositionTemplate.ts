@@ -19,9 +19,9 @@ export type PositionTemplate = {
   latitude: number;
   altitude: number;
   onGround: boolean;
-  velocity: number | null;
-  trueTrack: number | null;
-  verticalRate: number | null;
-  squawk: string | null;
-  approachSegment: ApproachSegment | null;
+  velocity: number | undefined;
+  trueTrack: number | undefined;
+  verticalRate: number | undefined;
+  squawk: string | undefined;
+  approachSegment: ApproachSegment | undefined;
 };

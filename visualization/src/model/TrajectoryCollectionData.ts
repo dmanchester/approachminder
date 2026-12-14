@@ -11,6 +11,8 @@ import { JulianDate } from "cesium";
  *
  * The intent is that code handling that data upon parsing/import will apply this type to it for
  * toTrajectoryCollection() (below) to build a TrajectoryCollection instance.
+ *
+ * Since JSON has no undefined, this type uses null for "no value"; toTrajectoryCollection() converts it to undefined.
  */
 export type TrajectoryCollectionData = Array<{
   icao24: string;
@@ -58,7 +60,7 @@ export function toTrajectoryCollection(data: TrajectoryCollectionData) {
             approachSegmentData.horizontalDevMeters,
             approachSegmentData.normalizedEuclideanDistance,
           )
-        : null;
+        : undefined;
 
       return {
         time: JulianDate.fromIso8601(positionData.time),
@@ -66,18 +68,18 @@ export function toTrajectoryCollection(data: TrajectoryCollectionData) {
         latitude: positionData.latitude,
         altitude: positionData.altitude,
         onGround: positionData.onGround,
-        velocity: positionData.velocity,
-        trueTrack: positionData.trueTrack,
-        verticalRate: positionData.verticalRate,
-        squawk: positionData.squawk,
+        velocity: positionData.velocity ?? undefined,
+        trueTrack: positionData.trueTrack ?? undefined,
+        verticalRate: positionData.verticalRate ?? undefined,
+        squawk: positionData.squawk ?? undefined,
         approachSegment,
       };
     });
 
     return new Trajectory(
       trajectoryData.icao24,
-      trajectoryData.callsign,
-      trajectoryData.category,
+      trajectoryData.callsign ?? undefined,
+      trajectoryData.category ?? undefined,
       positionTemplates,
     );
   });

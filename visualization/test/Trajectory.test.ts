@@ -41,7 +41,7 @@ describe("constructor", () => {
 
   test("should throw if it receives no PositionTemplate instances", () => {
     expect(() => {
-      new Trajectory("foo", null, null, []);
+      new Trajectory("foo", undefined, undefined, []);
     }).toThrow();
   });
 

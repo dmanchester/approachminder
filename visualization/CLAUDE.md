@@ -20,3 +20,9 @@ In TypeScript and Svelte files under `visualization/`:
 - When the description of a JSDoc block tag (@param, @returns, @throws,
   etc.) runs onto more lines, indent them to start where the description's
   first line starts. (@example is an exception: its content is code.)
+
+## "No value"
+
+Use undefined for "no value". Use null only in types that describe
+JSON (e.g., TrajectoryCollectionData), since JSON has no undefined, and
+convert it to undefined when building objects from them.

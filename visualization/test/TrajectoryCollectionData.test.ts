@@ -15,8 +15,6 @@ describe("toTrajectoryCollection()", () => {
   const timeA1 = "2023-01-01T00:01:01Z";
 
   const icao24B = "icao24B";
-  const callsignB = "callsignB";
-  const categoryB = "categoryB";
 
   const data: TrajectoryCollectionData = [
     {
@@ -60,8 +58,8 @@ describe("toTrajectoryCollection()", () => {
     },
     {
       icao24: icao24B,
-      callsign: callsignB,
-      category: categoryB,
+      callsign: null,
+      category: null,
       positions: [
         {
           time: "2023-01-02T00:00:01Z",
@@ -69,10 +67,10 @@ describe("toTrajectoryCollection()", () => {
           latitude: 8.8,
           altitude: 9.9,
           onGround: true,
-          velocity: 4.4,
-          trueTrack: 5.5,
-          verticalRate: 6.6,
-          squawk: "ABC",
+          velocity: null,
+          trueTrack: null,
+          verticalRate: null,
+          squawk: null,
           approachSegment: null,
         },
       ],
@@ -110,6 +108,7 @@ describe("toTrajectoryCollection()", () => {
     expect(trajectoryA.positions[0].trueTrack).toBe(5.5);
     expect(trajectoryA.positions[0].verticalRate).toBe(6.6);
     expect(trajectoryA.positions[0].squawk).toBe("ABC");
+    expect(trajectoryA.positions[0].approachSegment).toBeUndefined();
   });
 
   test("should, within a collection, construct a trajectory position correctly that has an approach segment", () => {
@@ -130,6 +129,15 @@ describe("toTrajectoryCollection()", () => {
     expect(
       trajectoryA.positions[1].approachSegment!.normalizedEuclideanDistance,
     ).toBe(4.5);
+  });
+
+  test("should convert null values in the data to undefined", () => {
+    expect(trajectoryB.callsign).toBeUndefined();
+    expect(trajectoryB.category).toBeUndefined();
+    expect(trajectoryB.positions[0].velocity).toBeUndefined();
+    expect(trajectoryB.positions[0].trueTrack).toBeUndefined();
+    expect(trajectoryB.positions[0].verticalRate).toBeUndefined();
+    expect(trajectoryB.positions[0].squawk).toBeUndefined();
   });
 
   test("should throw if there is no data", () => {

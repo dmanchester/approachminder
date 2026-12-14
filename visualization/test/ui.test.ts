@@ -32,10 +32,6 @@ describe("formatNumber()", () => {
     expect(formatNumber(-0.04, 1)).toBe("0.0");
   });
 
-  test("should handle null", () => {
-    expect(formatNumber(null, 1)).toBe("null");
-  });
-
   test("should handle undefined", () => {
     expect(formatNumber(undefined, 1)).toBe("undefined");
   });

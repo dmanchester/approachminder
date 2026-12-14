@@ -12,8 +12,8 @@ import { JulianDate } from "cesium";
  */
 export class Trajectory {
   readonly icao24: string;
-  readonly callsign: string | null;
-  readonly category: string | null;
+  readonly callsign: string | undefined;
+  readonly category: string | undefined;
   readonly positions: Array<Position>;
 
   /**
@@ -33,8 +33,8 @@ export class Trajectory {
    */
   constructor(
     icao24: string,
-    callsign: string | null,
-    category: string | null,
+    callsign: string | undefined,
+    category: string | undefined,
     positionTemplates: Array<PositionTemplate>,
   ) {
     if (positionTemplates.length === 0) {

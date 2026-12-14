@@ -111,19 +111,15 @@ export function aircraftLabel(trajectory: Trajectory): string {
  *
  * Uses U.S.-style decimal point and thousands separator.
  *
- * If null or undefined is passed, returns "null" or "undefined", respectively.
+ * If undefined is passed, returns "undefined".
  *
  * @param value The number to format.
  * @param fractionDigits How many digits to show after the decimal point.
  */
 export function formatNumber(
-  value: number | null | undefined,
+  value: number | undefined,
   fractionDigits: number,
 ): string {
-  if (value === null) {
-    return "null";
-  }
-
   if (value === undefined) {
     return "undefined";
   }
