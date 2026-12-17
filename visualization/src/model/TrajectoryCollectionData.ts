@@ -42,13 +42,32 @@ export type TrajectoryCollectionData = Array<{
 /**
  * Convert data to a TrajectoryCollection instance.
  *
+ * Skips any trajectory in the data with fewer than Trajectory.minPositions positions, logging a warning for each.
+ *
  * @param data The data to use in constructing the instance. Typically, a parse/import of file
  *             "visualization/src/data.json".
- * @throws {Error} If data is empty (i.e., it contains no trajectories); or, if a trajectory in data contains no
- *                 positions, or two or more positions with the same time.
+ * @throws {Error} If data contains no trajectory with at least Trajectory.minPositions positions (including if data is
+ *                 empty); or, if a trajectory in data contains two or more positions with the same time.
  */
 export function toTrajectoryCollection(data: TrajectoryCollectionData) {
-  const trajectories = data.map((trajectoryData) => {
+  const usableData = data.filter((trajectoryData) => {
+    const positionCount = trajectoryData.positions.length;
+    if (positionCount < Trajectory.minPositions) {
+      console.warn(
+        `Skipping trajectory ${trajectoryData.icao24}: it has ${positionCount} position(s), but a trajectory needs at least ${Trajectory.minPositions}.`,
+      );
+      return false;
+    }
+    return true;
+  });
+
+  if (usableData.length === 0) {
+    throw new Error(
+      `data must contain at least one trajectory with at least ${Trajectory.minPositions} positions!`,
+    );
+  }
+
+  const trajectories = usableData.map((trajectoryData) => {
     const positionTemplates = trajectoryData.positions.map((positionData) => {
       const approachSegmentData = positionData.approachSegment;
       const approachSegment = approachSegmentData

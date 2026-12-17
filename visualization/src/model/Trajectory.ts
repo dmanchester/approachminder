@@ -7,10 +7,18 @@ import { JulianDate } from "cesium";
  * A trajectory of an aircraft. Includes a time-ordered array of positions.
  *
  * The array is guaranteed to contain:
- *   * at least one position; and
+ *   * at least two positions (Trajectory.minPositions); and
  *   * no positions that share the same time.
+ *
+ * So, a trajectory always spans a positive duration.
  */
 export class Trajectory {
+  /**
+   * The fewest positions a trajectory may have. A single position has no duration or direction, so it isn't a
+   * trajectory.
+   */
+  static readonly minPositions = 2;
+
   readonly icao24: string;
   readonly callsign: string | undefined;
   readonly category: string | undefined;
@@ -27,9 +35,10 @@ export class Trajectory {
    * @param category The aircraft's category. Is a simple toString() of the Scala AircraftCategory class, so values have
    *                 a trailing dollar sign (e.g., "Heavy$", "Small$").
    * @param positionTemplates The PositionTemplate values to use in constructing the Trajectory's Position instances.
-   *                          Must contain at least one entry, and must not contain two or more entries with the same
-   *                          time.
-   * @throws {Error} If positionTemplates is empty, or if two or more of its entries have the same time.
+   *                          Must contain at least Trajectory.minPositions entries, and must not contain two or more
+   *                          entries with the same time.
+   * @throws {Error} If positionTemplates has fewer than Trajectory.minPositions entries, or if two or more of its
+   *                 entries have the same time.
    */
   constructor(
     icao24: string,
@@ -37,8 +46,10 @@ export class Trajectory {
     category: string | undefined,
     positionTemplates: Array<PositionTemplate>,
   ) {
-    if (positionTemplates.length === 0) {
-      throw new Error("positionTemplates must not be empty!");
+    if (positionTemplates.length < Trajectory.minPositions) {
+      throw new Error(
+        `positionTemplates must contain at least ${Trajectory.minPositions} entries, but has ${positionTemplates.length}!`,
+      );
     }
 
     this.icao24 = icao24;

@@ -45,6 +45,12 @@ describe("constructor", () => {
     }).toThrow();
   });
 
+  test("should throw if it receives only one PositionTemplate instance", () => {
+    expect(() => {
+      constructTrajectory({ times: [time0] });
+    }).toThrow();
+  });
+
   test("should throw if two PositionTemplate instances have the same time", () => {
     expect(() => {
       // Different strings, same time

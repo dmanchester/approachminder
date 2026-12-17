@@ -50,6 +50,11 @@ export function viewerOptions(
   return options;
 }
 
+/**
+ * Configures the viewer's clock and timeline to run from startTime to stopTime, starting at currentTime.
+ *
+ * stopTime must be after startTime, since Cesium's Timeline.zoomTo() throws otherwise.
+ */
 export function configureViewer(
   viewer: Viewer,
   startTime: JulianDate,

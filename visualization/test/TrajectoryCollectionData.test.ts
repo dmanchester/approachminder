@@ -5,7 +5,7 @@ import {
 
 import { JulianDate } from "cesium";
 
-import { describe, expect, test } from "vitest";
+import { describe, expect, test, vi } from "vitest";
 
 describe("toTrajectoryCollection()", () => {
   const icao24A = "icao24A";
@@ -66,6 +66,18 @@ describe("toTrajectoryCollection()", () => {
           longitude: 7.7,
           latitude: 8.8,
           altitude: 9.9,
+          onGround: true,
+          velocity: null,
+          trueTrack: null,
+          verticalRate: null,
+          squawk: null,
+          approachSegment: null,
+        },
+        {
+          time: "2023-01-02T00:00:11Z",
+          longitude: 7.8,
+          latitude: 8.9,
+          altitude: 10.0,
           onGround: true,
           velocity: null,
           trueTrack: null,
@@ -146,16 +158,41 @@ describe("toTrajectoryCollection()", () => {
     }).toThrow();
   });
 
-  test("should throw if a trajectory in the data contains no positions", () => {
-    expect(() => {
-      toTrajectoryCollection([
+  test("should skip, with a warning, a trajectory in the data with fewer than the minimum positions", () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    try {
+      const collection = toTrajectoryCollection([
+        data[0],
         {
-          icao24: icao24A,
-          callsign: callsignA,
-          category: categoryA,
-          positions: [],
+          icao24: "icao24C",
+          callsign: null,
+          category: null,
+          positions: [data[1].positions[0]],
         },
       ]);
-    }).toThrow();
+      expect(collection.trajectories.length).toBe(1);
+      expect(collection.trajectories[0].icao24).toBe(icao24A);
+      expect(warn).toHaveBeenCalledOnce();
+    } finally {
+      warn.mockRestore();
+    }
+  });
+
+  test("should throw if no trajectory in the data has the minimum positions", () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    try {
+      expect(() => {
+        toTrajectoryCollection([
+          {
+            icao24: icao24A,
+            callsign: callsignA,
+            category: categoryA,
+            positions: [],
+          },
+        ]);
+      }).toThrow();
+    } finally {
+      warn.mockRestore();
+    }
   });
 });
