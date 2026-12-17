@@ -62,8 +62,9 @@ etc.).
   <tbody>
     {#each positionWrappersSorted as wrapper, i (wrapper.position.trajectory.icao24)}
       {@const position = wrapper.position}
+      {@const icao24 = position.trajectory.icao24}
       <tr
-        class={position.trajectory.icao24 === icao24ToTrack
+        class={icao24 === icao24ToTrack
           ? "tr-tracking"
           : i % 2 === 0
             ? "tr-even"
@@ -71,7 +72,8 @@ etc.).
         <td class="align-center">
           <button
             onclick={() => {
-              icao24ToTrack = position.trajectory.icao24;
+              // Clicking the selected aircraft again clears the selection, as stopping tracking in the 3D view does.
+              icao24ToTrack = icao24 === icao24ToTrack ? undefined : icao24;
             }}>
             {wrapper.aircraftLabel}
           </button>
