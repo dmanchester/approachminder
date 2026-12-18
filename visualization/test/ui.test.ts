@@ -32,8 +32,8 @@ describe("formatNumber()", () => {
     expect(formatNumber(-0.04, 1)).toBe("0.0");
   });
 
-  test("should handle undefined", () => {
-    expect(formatNumber(undefined, 1)).toBe("undefined");
+  test("should return an em dash for undefined", () => {
+    expect(formatNumber(undefined, 1)).toBe("—");
   });
 });
 

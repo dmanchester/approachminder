@@ -116,7 +116,7 @@ export function aircraftLabel(trajectory: Trajectory): string {
  *
  * Uses U.S.-style decimal point and thousands separator.
  *
- * If undefined is passed, returns "undefined".
+ * If undefined is passed, returns "—" (an em dash).
  *
  * @param value The number to format.
  * @param fractionDigits How many digits to show after the decimal point.
@@ -126,7 +126,7 @@ export function formatNumber(
   fractionDigits: number,
 ): string {
   if (value === undefined) {
-    return "undefined";
+    return "—";
   }
 
   const numberFormat = new Intl.NumberFormat("en-US", {
