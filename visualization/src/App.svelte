@@ -12,6 +12,7 @@
     type TrajectoryCollectionData,
     toTrajectoryCollection,
   } from "./model/TrajectoryCollectionData";
+  import { fromWholeSecs, toWholeSecs } from "./utils/time";
   import { TrajectoryEntityPairs } from "./utils/TrajectoryEntityPairs";
   import {
     aircraftLabel,
@@ -71,9 +72,7 @@
   let settingTrackedEntity = false;
 
   let time = $derived(
-    timeSecs !== undefined
-      ? JulianDate.fromDate(new Date(timeSecs * 1000))
-      : undefined,
+    timeSecs === undefined ? undefined : fromWholeSecs(timeSecs),
   );
 
   let positions = $derived(
@@ -183,9 +182,8 @@
 
       viewer.clock.onTick.addEventListener(() => {
         // This gets called very frequently, even when the clock is stopped!
-        const date = JulianDate.toDate(viewer.clock.currentTime);
         // Round down to the whole second, as discussed in timeSecs' declaration.
-        timeSecs = Math.floor(date.getTime() / 1000);
+        timeSecs = toWholeSecs(viewer.clock.currentTime);
       });
 
       initialized = true;
