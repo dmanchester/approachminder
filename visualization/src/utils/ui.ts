@@ -110,6 +110,9 @@ export function aircraftLabel(trajectory: Trajectory): string {
   return trajectory.callsign ?? trajectory.icao24;
 }
 
+// A cache of formatNumber()'s Intl.NumberFormat instances, keyed by fractionDigits, for performance.
+const numberFormats = new Map<number, Intl.NumberFormat>();
+
 /**
  * Formats a number, showing a specified count of digits after the decimal point. As needed: rounds/right-pads with
  * zeroes; includes thousands separators.
@@ -129,11 +132,15 @@ export function formatNumber(
     return "—";
   }
 
-  const numberFormat = new Intl.NumberFormat("en-US", {
-    minimumFractionDigits: fractionDigits,
-    maximumFractionDigits: fractionDigits,
-    signDisplay: "negative", // omit the minus sign from a negative number that rounds to zero
-  });
+  let numberFormat = numberFormats.get(fractionDigits);
+  if (numberFormat === undefined) {
+    numberFormat = new Intl.NumberFormat("en-US", {
+      minimumFractionDigits: fractionDigits,
+      maximumFractionDigits: fractionDigits,
+      signDisplay: "negative", // omit the minus sign from a negative number that rounds to zero
+    });
+    numberFormats.set(fractionDigits, numberFormat);
+  }
 
   return numberFormat.format(value);
 }
