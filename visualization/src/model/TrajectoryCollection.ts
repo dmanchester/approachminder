@@ -1,7 +1,7 @@
 import { type Position } from "./Position";
 import { type Trajectory } from "./Trajectory";
 
-import { groupBy, maxBy, minBy } from "lodash";
+import { groupBy } from "lodash";
 import { JulianDate } from "cesium";
 
 /**
@@ -59,24 +59,22 @@ export class TrajectoryCollection {
    * The time of the earliest position of any trajectory.
    */
   earliestTime(): JulianDate {
-    const earliestTimeOfEachTrajectory = this.trajectories.map((trajectory) =>
-      trajectory.earliestTime(),
-    );
-    return minBy(earliestTimeOfEachTrajectory, (time) =>
-      JulianDate.totalDays(time),
-    )!; // totalDays includes whole and fractional days
+    return this.trajectories
+      .map((trajectory) => trajectory.earliestTime())
+      .reduce((earliest, time) =>
+        JulianDate.lessThan(time, earliest) ? time : earliest,
+      );
   }
 
   /**
    * The time of the latest position of any trajectory.
    */
   latestTime(): JulianDate {
-    const latestTimeOfEachTrajectory = this.trajectories.map((trajectory) =>
-      trajectory.latestTime(),
-    );
-    return maxBy(latestTimeOfEachTrajectory, (time) =>
-      JulianDate.totalDays(time),
-    )!;
+    return this.trajectories
+      .map((trajectory) => trajectory.latestTime())
+      .reduce((latest, time) =>
+        JulianDate.greaterThan(time, latest) ? time : latest,
+      );
   }
 
   /**
