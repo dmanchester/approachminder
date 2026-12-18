@@ -48,21 +48,19 @@
 
   let initialized = $state(false);
 
-  let jsTime: number | undefined = $state(); // milliseconds since the epoch (see https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Date/getTime)
-  // It would be preferable if this were a JulianDate, the type used natively by the CesiumJS viewer (and indeed,
-  // through commit f796071c, this code relied on a JulianDate).
+  let timeSecs: number | undefined = $state(); // whole seconds since the epoch (see https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Date/getTime)
+  // timeSecs reflects a rounding down of the CesiumJS viewer's clock time to the whole second, the resolution of the
+  // data.
   //
-  // However, using JulianDate leads to unnecessary Svelte re-rendering when the CesiumJS viewer is paused.
+  // This rounding ensures timeSecs' value changes only once per second of clock time.
   //
-  // Even when paused, the viewer's clock continues to emit onTick events. They are for the same moment in time,
-  // represented by a new JulianDate instance on each tick.
+  // As a result, Svelte only updates what's derived from timeSecs when necessary, not on every clock tick.
   //
-  // Svelte's change-detection logic compares the instances by reference equality. (It does not appear to support
-  // user-defined notions of equality.) It concludes that successive instances from a paused viewer constitute a
-  // difference and triggers a re-render.
+  // timeSecs is a number, not a JulianDate (the type the viewer uses), because Svelte compares values by reference:
+  // each tick would bring a new JulianDate instance, even for the same second, and Svelte would update on every tick.
   //
-  // By instead using a number-based representation of time, we enable Svelte to correctly determine when the moment in
-  // time has actually changed.
+  // In a benchmark, eliminating unnecessary Svelte updates via this rounding reduced the CPU time spent in application
+  // or Svelte code by 95%, from 902 µs per frame to 41 µs per frame.
 
   // The aircraft the user has selected, in the table or the 3D view. undefined if none.
   let icao24ToTrack: string | undefined = $state(
@@ -73,7 +71,9 @@
   let settingTrackedEntity = false;
 
   let time = $derived(
-    jsTime !== undefined ? JulianDate.fromDate(new Date(jsTime)) : undefined,
+    timeSecs !== undefined
+      ? JulianDate.fromDate(new Date(timeSecs * 1000))
+      : undefined,
   );
 
   let positions = $derived(
@@ -183,7 +183,9 @@
 
       viewer.clock.onTick.addEventListener(() => {
         // This gets called very frequently, even when the clock is stopped!
-        jsTime = JulianDate.toDate(viewer.clock.currentTime).getTime();
+        const date = JulianDate.toDate(viewer.clock.currentTime);
+        // Round down to the whole second, as discussed in timeSecs' declaration.
+        timeSecs = Math.floor(date.getTime() / 1000);
       });
 
       initialized = true;
