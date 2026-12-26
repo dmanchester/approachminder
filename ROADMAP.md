@@ -49,6 +49,13 @@ Work items 7–8 in [`roadmap/approach-tunnel.md`](roadmap/approach-tunnel.md): 
 - **AIXM** (`AIXM`, `AIXMRepository`; about 230 lines) stays relevant. It parses AIXM, a standard file format for aviation data, and extracts runway geometry: the data that's currently hard-coded for KSFO and KOAK (`src/test/.../data/Airports.scala`). Finish it and move it out of `experimental`. It's a candidate source of runway data for work item 5, "Generalize beyond KSFO 28L", in [`roadmap/approach-tunnel.md`](roadmap/approach-tunnel.md), and perhaps of taxiway geometry for R7.
 - **Clustering and TrajectoryTree** (about 110 lines) may well be superseded by R6 in *Make the analysis a more rigorous ML solution*. If so, delete them.
 
+#### Cache `GeographicCalculator` results
+From [GitHub issue #1](https://github.com/dmanchester/approachminder/issues/1). During typical use, `GeographicCalculator` repeats some calculations, which could probably be cached.
+
+- **Design:** cache at the method level, with a method's parameters together forming the cache key. To keep the caching transparent, the `GeographicCalculator` name would go to a trait holding the existing method signatures. The current class (renamed) and a caching class in front of it would both implement the trait.
+- **Which methods:** decide from **profiler data**. Low-level methods such as `toUTMPoint` and `toUTMCoordinate` are obvious candidates, but higher-level ones are an option too.
+- **Related:** finding 8 in [`roadmap/scala-tooling-and-quality.md`](roadmap/scala-tooling-and-quality.md) notes that `contains` rebuilds a projected polygon on every call. Finding 1's quadratic list handling is a separate performance problem, worth profiling at the same time.
+
 #### Upgrade TypeScript and library dependencies
 Upgrade the libraries the visualization code (TypeScript) depends on, and TypeScript itself.
 
