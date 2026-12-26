@@ -44,7 +44,10 @@ The repo has a growing number of Markdown files, mostly written by AI. Make clea
 Work items 7–8 in [`roadmap/approach-tunnel.md`](roadmap/approach-tunnel.md): show when an aircraft passes outside a gate, and add a show/hide control. The same file lists minor items too.
 
 #### Decide the fate of the `experimental` package
-`experimental` (AIXM, Clustering, TrajectoryTree; about 340 lines) sits in the main code. Move it out, keep it, or delete it? Six of the code's TODOs and FIXMEs are in it or its specs. Clustering and TrajectoryTree may be superseded by R6 in *Make the analysis a more rigorous ML solution*.
+`experimental` (about 340 lines) sits in the main code. Its parts will likely go different ways. Six of the code's TODOs and FIXMEs are in it or its specs.
+
+- **AIXM** (`AIXM`, `AIXMRepository`; about 230 lines) stays relevant. It parses AIXM, a standard file format for aviation data, and extracts runway geometry: the data that's currently hard-coded for KSFO and KOAK (`src/test/.../data/Airports.scala`). Finish it and move it out of `experimental`. It's a candidate source of runway data for work item 5, "Generalize beyond KSFO 28L", in [`roadmap/approach-tunnel.md`](roadmap/approach-tunnel.md), and perhaps of taxiway geometry for R7.
+- **Clustering and TrajectoryTree** (about 110 lines) may well be superseded by R6 in *Make the analysis a more rigorous ML solution*. If so, delete them.
 
 #### Upgrade TypeScript and library dependencies
 Upgrade the libraries the visualization code (TypeScript) depends on, and TypeScript itself.
