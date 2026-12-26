@@ -197,7 +197,7 @@ They are in priority order. R1 fixes the structural problem in 4.1, and R2 provi
 
 ### R8. Improve the inputs
 
-- **Clean the training labels.** The documentation of `ApproachAndLanding.newOption` warns that takeoff rolls, go-arounds and low overflights can be mislabeled as landings. Filter them, for example by ground speed on the runway or by the altitude at the threshold crossing. Then hand-check a sample to estimate how accurate the labeler is. Go-arounds that are filtered out are useful as positive examples in R2.
+- **Clean the training labels.** The documentation of `ApproachAndLanding.newOption` warns that takeoff rolls, go-arounds and low overflights can be mislabeled as landings. Filter them, for example by ground speed on the runway or by the altitude at the threshold crossing. Then hand-check a sample to estimate how accurate the labeler is. Go-arounds that are filtered out are useful as positive examples in R2. Ideas and findings are in [landing-labeling.md](landing-labeling.md).
 - **Add features** for association: ground speed, vertical rate, track angle, and how far the track is from the runway heading.
 - **Compare a discriminative model.** Train logistic regression or gradient-boosted trees for association. The per-runway Gaussian models remain the basis for measuring deviation, since that needs a model of normal approaches.
 

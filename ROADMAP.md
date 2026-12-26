@@ -72,6 +72,12 @@ Upgrade Scala itself and the libraries the Scala code uses, beyond the patch-lev
 - **Staging:** there's probably a "best place" to get the libraries to while still on Scala 2.x. Moving to Scala 3.x could open up further library upgrades after that.
 - **Open question:** are any of the current libraries incompatible with Scala 3.x?
 
+#### Improve the labeling of approaches and landings
+The analysis can mislabel takeoff rolls, go-arounds and overflights as landings, and the approach models are trained on those labels. Ideas for fixing this, starting with checking that the aircraft slows down on the runway or is reported on the ground, are in [`roadmap/landing-labeling.md`](roadmap/landing-labeling.md).
+
+- **First step:** check in the raw OpenSky data whether the on-ground flag is populated. The pipeline may be dropping the reports that have it set.
+- **Related:** this expands on part of R8 in *Make the analysis a more rigorous ML solution*. Filtered-out go-arounds could also feed *Show a go-around in the visualization*.
+
 #### Show a go-around in the visualization
 Rebuild the visualization around new data that **shows an aircraft abandoning a bad approach**. ApproachMinder should flag the approach as bad some seconds before the pilot starts the go-around.
 
