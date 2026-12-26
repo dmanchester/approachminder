@@ -48,3 +48,29 @@ From the developer:
 1. In the raw OpenSky files, count how often `onGround` is true, and how many of those reports lack `geoAltitude`. Count how often `velocity` is missing, too.
 2. If on-ground reports are being dropped, decide whether to keep them for labeling. They would need a substitute for the missing altitude.
 3. Choose the checks and their thresholds, then hand-check a sample of accepted and rejected landings.
+
+## Idea 2: separate the labeling logic from the invariants
+
+From the developer: `ApproachAndLanding.newOption` holds the labeling logic, and also enforces invariants that code using `ApproachAndLanding` relies on. That has worked well, but exploring alternatives calls for a split:
+
+- **Labeling logic moves out,** so that several implementations can coexist and be evaluated against each other.
+- **Invariant enforcement stays in.**
+
+This would come before trying the checks in idea 1, which would then be the first alternative labelers.
+
+### What the code shows
+
+- **The invariants are really enforced.** The constructor is private, and `build.sbt`'s `case-apply-copy-access` setting makes the generated `apply` and `copy` private too. `newOption` is the only way in.
+- **Little of what's guaranteed is used downstream.** `ApproachModeling.constructModels` uses only the runway and the trajectory, and relies on the trajectory continuously nearing the reference point. `ContinuouslyNearingTrajectory` enforces that itself. `ApproachesAndLandingsExtraction.extract` uses the number of segments after the crossing. In the main code, nothing outside the class reads the interpolated crossing point.
+- **Some labeling logic is already outside `newOption`.** `extract` decides which segments to try, takes the first runway that matches, and never uses a position in two landings.
+
+### Possible design (suggested, not decided)
+
+- **A labeler takes a whole trajectory and the runways, and returns `ApproachAndLanding` instances.** That is `extract`'s current signature, so today's logic becomes the baseline implementation. A labeler that sees the whole trajectory can also use reports that `ApproachAndLanding` cuts off, such as those after the aircraft leaves the runway.
+- **`newOption` keeps validating and constructing.** A labeler proposes a landing; `newOption` still returns `None` if the proposal breaks an invariant.
+- **Speed and on-ground checks need a more specific position type.** `extract` and `newOption` accept any `HasLongLatAlt`, which has neither field.
+
+### Open questions
+
+- **Is crossing the threshold an invariant or a labeling rule?** Today it's required, so a landing whose reports stop short of the threshold can't be represented. DAL1152 in idea 1 is an example: its last report is 264 m before it. If crossing stays an invariant, no labeler can include such landings. If it becomes a labeling rule, the crossing fields have to become optional or move elsewhere.
+- **What are labelers evaluated against?** Comparing them with each other shows where they disagree, not which is right. That takes a hand-checked sample, as in idea 1's next steps. The disagreements are a good place to draw it from.

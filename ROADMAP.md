@@ -75,7 +75,8 @@ Upgrade Scala itself and the libraries the Scala code uses, beyond the patch-lev
 #### Improve the labeling of approaches and landings
 The analysis can mislabel takeoff rolls, go-arounds and overflights as landings, and the approach models are trained on those labels. Ideas for fixing this, starting with checking that the aircraft slows down on the runway or is reported on the ground, are in [`roadmap/landing-labeling.md`](roadmap/landing-labeling.md).
 
-- **First step:** check in the raw OpenSky data whether the on-ground flag is populated. The pipeline may be dropping the reports that have it set.
+- **Restructuring:** move the labeling logic out of `ApproachAndLanding.newOption`, which keeps enforcing the invariants, so that alternative labelers can coexist and be compared.
+- **First data check:** check in the raw OpenSky data whether the on-ground flag is populated. The pipeline may be dropping the reports that have it set.
 - **Related:** this expands on part of R8 in *Make the analysis a more rigorous ML solution*. Filtered-out go-arounds could also feed *Show a go-around in the visualization*.
 
 #### Show a go-around in the visualization
