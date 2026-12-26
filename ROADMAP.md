@@ -1,6 +1,6 @@
 # Roadmap
 
-This is the to-do list for ApproachMinder, ordered by priority. It's kept by the project's developer, but it's written so anyone can follow it.
+This is the to-do list for ApproachMinder. Planned work is ordered by priority; the backlog isn't. It's kept by the project's developer, but it's written so anyone can follow it.
 
 - **Planned work** lists the work that's been planned, in priority order. The top rows are what's being worked on now. When an item is finished, the commit that completes it also removes its row.
 - **Backlog** lists work outside the current plan, in no particular order. Some of it is well defined; some is still taking shape. When an item is scheduled, it moves into the table.
