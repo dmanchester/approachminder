@@ -89,3 +89,5 @@ http-client.private.env.json
 
 # END JetBrains.gitignore ***
 
+# Developer scratch files, never committed
+/scratch/
