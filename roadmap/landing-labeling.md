@@ -70,7 +70,64 @@ This would come before trying the checks in idea 1, which would then be the firs
 - **`newOption` keeps validating and constructing.** A labeler proposes a landing; `newOption` still returns `None` if the proposal breaks an invariant.
 - **Speed and on-ground checks need a more specific position type.** `extract` and `newOption` accept any `HasLongLatAlt`, which has neither field.
 
+### Decided
+
+- **Crossing the threshold inbound is required.** A trajectory must cross a runway's threshold in the inbound direction to be a candidate `ApproachAndLanding` (the developer's decision). Landings whose reports stop short of the threshold are therefore out of scope for every labeler. DAL1152 in idea 1 is an example: its last report is 264 m before it.
+
 ### Open questions
 
-- **Is crossing the threshold an invariant or a labeling rule?** Today it's required, so a landing whose reports stop short of the threshold can't be represented. DAL1152 in idea 1 is an example: its last report is 264 m before it. If crossing stays an invariant, no labeler can include such landings. If it becomes a labeling rule, the crossing fields have to become optional or move elsewhere.
 - **What are labelers evaluated against?** Comparing them with each other shows where they disagree, not which is right. That takes a hand-checked sample, as in idea 1's next steps. The disagreements are a good place to draw it from.
+
+## Idea 3: persist the labels, and build a tool for reviewing them
+
+From the developer, except where marked as a suggestion.
+
+### Persist the labels
+
+The labels are transient today: `Main` extracts them, logs how many there are, and passes them straight to `constructModels`. Persisting them would allow human review, among other things.
+
+Suggestions:
+
+- **Store enough to find and explain each label:** the aircraft, callsign, runway, crossing time, and which labeler produced it.
+- **Store a reviewer's verdicts separately from the labels,** keyed by aircraft, runway and crossing time. They then survive a re-run, and can score any labeler. This is the hand-checked sample that idea 2 needs.
+
+### Review needs software
+
+A human can't meaningfully review a large volume of trajectory JSON. Two options:
+
+- **A table,** with values such as height at the threshold crossing, speed entering the runway's rectangle, and speed leaving it. As idea 1 found, the last report on the runway often has to stand in for the exit.
+- **A 3D view.** It makes positions relatable in a way a table can't, but other data is harder to show. Coloring trajectory segments by speed is one possibility.
+
+Suggestion: these work well together. The table is for sorting and spotting outliers, and selecting a row shows that trajectory in 3D. The table alone is a cheap first step: a CSV file opened in a spreadsheet needs no new user interface.
+
+### Finding go-arounds
+
+This is where a 3D view would be most valuable. It's also step 1 of *Show a go-around in the visualization* in the [roadmap](../ROADMAP.md).
+
+- **First pass, automated.** For go-arounds that end in a landing on the originally intended runway, look for trajectories that cross the vertical plane of a threshold twice in fairly close succession. Circling aircraft have to be screened out somehow.
+- **Second pass, human.** Almost certainly needed.
+
+Suggestions for the first pass:
+
+- **Start with what `extract` already returns.** It can produce several landings from one trajectory, so a trajectory with two or more at the same airport is a candidate. This also covers landing on a different runway the second time. It misses go-arounds that don't pass over the runway surface.
+- **To screen out circling aircraft,** look at the altitude profile: a go-around descends toward the threshold, then climbs away. Training flights doing repeated circuits show the same pattern, so aircraft category or the number of repetitions may be needed as well.
+
+### Reusing the visualization's code
+
+The review tool could probably reuse code from the main visualization. The developer is torn about how:
+
+- **Make parts of the visualization configurable.** The concern is adding dials and knobs to production code for non-production uses.
+- **Fork it.** The concern is maintenance.
+
+Suggestion, a third option: **a second app that shares modules with the first.** It would live in the same `visualization/` project, with its own HTML page and top-level component, and import the shared code. Production code gains no switches, and nothing is duplicated.
+
+- **Already separate enough to share:** `src/model/`, `src/utils/`, and probably parts of `AircraftTable.svelte`.
+- **Would need extracting first:** the viewer setup and aircraft tracking in `App.svelte`. `App.svelte` also imports `data.json` directly, so the review tool would load its own data.
+- **Keep it out of the production build.** Vite builds only `index.html` by default, so a second page is served in development but not shipped.
+- **Rule of thumb:** if sharing a piece would require a review-only option in it, write a separate version of that piece for the tool.
+
+### Open questions
+
+- Is a table enough to start with, or is the 3D view needed from the beginning?
+- What file format should the labels and verdicts use?
+- Which reuse approach?

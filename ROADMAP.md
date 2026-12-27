@@ -76,13 +76,14 @@ Upgrade Scala itself and the libraries the Scala code uses, beyond the patch-lev
 The analysis can mislabel takeoff rolls, go-arounds and overflights as landings, and the approach models are trained on those labels. Ideas for fixing this, starting with checking that the aircraft slows down on the runway or is reported on the ground, are in [`roadmap/landing-labeling.md`](roadmap/landing-labeling.md).
 
 - **Restructuring:** move the labeling logic out of `ApproachAndLanding.newOption`, which keeps enforcing the invariants, so that alternative labelers can coexist and be compared.
+- **Persistence and review:** save the labels, which are transient today, and build a tool for a human to review them: a table, a 3D view, or both.
 - **First data check:** check in the raw OpenSky data whether the on-ground flag is populated. The pipeline may be dropping the reports that have it set.
 - **Related:** this expands on part of R8 in *Make the analysis a more rigorous ML solution*. Filtered-out go-arounds could also feed *Show a go-around in the visualization*.
 
 #### Show a go-around in the visualization
 Rebuild the visualization around new data that **shows an aircraft abandoning a bad approach**. ApproachMinder should flag the approach as bad some seconds before the pilot starts the go-around.
 
-- **Step 1:** find a go-around in flight data. Most likely this means developing a way to detect likely go-arounds and searching the data with it. Alternatively, a publicized incident might supply the data: OpenSky publishes [incident datasets](https://opensky-network.org/datasets/#incident-data/). There are only a few so far, and none is specific to the approach incidents ApproachMinder cares about.
+- **Step 1:** find a go-around in flight data. Most likely this means developing a way to detect likely go-arounds and searching the data with it. A human would then review the candidates; idea 3 in [`roadmap/landing-labeling.md`](roadmap/landing-labeling.md) covers detection and a review tool. Alternatively, a publicized incident might supply the data: OpenSky publishes [incident datasets](https://opensky-network.org/datasets/#incident-data/). There are only a few so far, and none is specific to the approach incidents ApproachMinder cares about.
 - **Step 2:** for that go-around, train the model for that runway on historical data from before the go-around's date. Then check that ApproachMinder flags the approach before the go-around begins.
 - **Related:** the go-around detector from step 1 also serves R2 and R8 in *Make the analysis a more rigorous ML solution*: R2 uses go-arounds as examples of real deviations, and R8 filters them out of the training data.
 
