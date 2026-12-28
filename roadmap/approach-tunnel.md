@@ -13,14 +13,14 @@ A working prototype for KSFO Runway 28L is on branch `claude/cesiumjs-elliptical
 - can be hidden with the URL parameter `?tunnel=false`.
 - has 8 tests in `visualization/test/tunnel.test.ts`.
 
-**The branch is 35 commits behind `main`.** It branched at b75e38c (2026-10-12), before the visualization code review. Since then, `main` has flattened `src/lib/`, renamed models, and switched from `null` to `undefined`. `unify-data-format` adds more renames on top: `ApproachSegment` → `ModelFit`, and `verticalDevMeters` → `verticalDeviation`. The prototype isn't meant to be merged: it serves as a reference for a fresh implementation.
+**The branch is 35 commits behind `main`.** It branched at b75e38c (2026-10-12), before the visualization code review. Since then, `main` has flattened `src/lib/`, renamed models, and switched from `null` to `undefined`. The data format's unification added more renames on top: `ApproachSegment` → `ModelFit`, and `verticalDevMeters` → `verticalDeviation`. The prototype isn't meant to be merged: it serves as a reference for a fresh implementation.
 
 It has only been checked in headless Chromium, with no Cesium ion token: no terrain, no imagery, no aircraft.
 
 ## Work items
 
 ### 1. Implement the tunnel on current `main`
-Implement it fresh rather than merging the prototype, using the prototype as a reference. This is best done after `unify-data-format` lands.
+Implement it fresh rather than merging the prototype, using the prototype as a reference.
 
 - **Open questions:** ship it with placeholder sizes, or wait for item 3? Should the tunnel be on by default?
 

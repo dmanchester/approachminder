@@ -12,8 +12,7 @@ This is the to-do list for ApproachMinder. Planned work is ordered by priority; 
 
 | Item | Status | Area | Summary |
 |------|--------|------|---------|
-| Review and merge `unify-data-format` | In progress | analysis, viz | Review the branch's one commit (97ed2ce), which makes the Scala output and the visualization agree on `data.json`'s format, then merge it to `main`. |
-| [Regenerate `data.json` from raw data](roadmap/regenerate-data-json.md) | Next | analysis | Using `unify-data-format`'s code, get as close as possible to the current file. The parameters used to generate it are lost. Undecided: commit the result on `unify-data-format` before merging it, or on `main` after. |
+| [Regenerate `data.json` from raw data](roadmap/regenerate-data-json.md) | Next | analysis | Using the unified format, get as close as possible to the current file. The parameters used to generate it are lost. The result goes on `main` in its own commit. |
 | [Strengthen the Scala tests](roadmap/scala-tests.md) | Queued | analysis | (a) Fix InputSpec and AIXMSpec; (b) an end-to-end golden-file test of the pipeline; (c) an analysis of where tests would add the most value; (d) unit tests guided by it. |
 | [Scala version bump and tooling](roadmap/scala-tooling-and-quality.md) | Queued | analysis | Latest Scala 2.13.x and sbt, plus only the library upgrades the tooling needs. Then scalafmt, compiler warnings, Scalafix, `-Werror` and `sbt check`. Clear out `build.sbt`'s version-history comments. |
 | [Code review of `analysis/`, then TODO cleanup](roadmap/scala-tooling-and-quality.md) | Queued | analysis | Run `/code-review` on `analysis/` and fix what it finds, along with the quality findings. Then resolve the remaining TODOs outside `experimental`. |

@@ -6,20 +6,20 @@
 
   interface Props {
     positionWrappers: Array<PositionWrapper>;
-    showApproachSegments: boolean;
+    showModelFits: boolean;
     icao24ToTrack: string | undefined;
   }
 
   let {
     positionWrappers,
-    showApproachSegments,
+    showModelFits,
     icao24ToTrack = $bindable(),
   }: Props = $props();
 
   let positionWrappersSorted = $derived.by(() => {
     const fieldAccessor: (wrapper: PositionWrapper) => number | string =
-      showApproachSegments
-        ? (wrapper) => wrapper.position.approachSegment!.thresholdDistanceMeters
+      showModelFits
+        ? (wrapper) => wrapper.position.modelFit!.thresholdDistance
         : (wrapper) => wrapper.aircraftLabel;
 
     return sortBy(positionWrappers, fieldAccessor);
@@ -33,19 +33,18 @@ A table of aircraft and their latest positions.
 
 In the basic case of, the aircraft are not on approach to a runway, the table shows callsign, latitude, longitude, etc.
 
-In the advanced case of, the aircraft *are* on approach (and "true" is passed for showApproachSegments), the table
-additionally shows information about the approach (runway, distance to threshold, vertical and horizontal deviation,
-etc.).
+In the advanced case of, the aircraft *are* on approach (and "true" is passed for showModelFits), the table additionally
+shows information about the approach (runway, distance to threshold, vertical and horizontal deviation, etc.).
 -->
 <table
-  id={showApproachSegments ? "table-with-segments" : "table-without-segments"}>
+  id={showModelFits ? "table-with-model-fits" : "table-without-model-fits"}>
   <thead>
     <tr>
       <th>Callsign</th>
       <th>Latitude</th>
       <th>Longitude</th>
       <th>Altitude</th>
-      {#if showApproachSegments}
+      {#if showModelFits}
         <th class="td-emphasis">Airport</th>
         <th class="td-emphasis">Runway</th>
         <th class="td-emphasis">Dist. to Threshold</th>
@@ -82,18 +81,17 @@ etc.).
         <td>{formatNumber(position.longitude, 4)}°</td>
         <td>{formatNumber(position.altitude, 0)} m</td>
         <!-- TODO Need to add in some factor to address "height above ellipsoid" vs. "height above geoid", get to a plausible height above MSL -->
-        {#if showApproachSegments && position.approachSegment}
-          {@const approachSegment = position.approachSegment}
-          <td class="td-emphasis">{approachSegment.airport}</td>
-          <td class="td-emphasis">{approachSegment.threshold}</td>
+        {#if showModelFits && position.modelFit}
+          {@const modelFit = position.modelFit}
+          <td class="td-emphasis">{modelFit.airport}</td>
+          <td class="td-emphasis">{modelFit.runway}</td>
           <td class="td-emphasis"
-            >{formatNumber(approachSegment.thresholdDistanceMeters, 0)} m</td>
+            >{formatNumber(modelFit.thresholdDistance, 0)} m</td>
           <td class="td-emphasis"
-            >{formatNumber(approachSegment.verticalDevMeters, 0)} m</td>
+            >{formatNumber(modelFit.verticalDeviation, 0)} m</td>
           <td class="td-emphasis"
-            >{formatNumber(approachSegment.horizontalDevMeters, 0)} m</td>
-          <td class="td-emphasis"
-            >{formatNumber(approachSegment.normalizedEuclideanDistance, 1)}</td>
+            >{formatNumber(modelFit.horizontalDeviation, 0)} m</td>
+          <td class="td-emphasis">{formatNumber(modelFit.stdDevs, 1)}</td>
         {/if}
         <td>{formatNumber(position.velocity, 0)} m/s</td>
         <td>{formatNumber(position.trueTrack, 0)}°</td>
@@ -109,7 +107,7 @@ etc.).
     border-collapse: collapse;
   }
 
-  #table-without-segments {
+  #table-without-model-fits {
     width: 57.14%; /* 8/14 */
   }
 
@@ -123,11 +121,11 @@ etc.).
     text-align: center;
   }
 
-  #table-with-segments th {
+  #table-with-model-fits th {
     width: 7.1429%; /* 100%/14 */
   }
 
-  #table-without-segments th {
+  #table-without-model-fits th {
     width: 12.5%; /* 100%/8 */
   }
 

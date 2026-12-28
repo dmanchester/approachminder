@@ -28,7 +28,7 @@ export function constructTrajectory(options: {
     trueTrack: undefined,
     verticalRate: undefined,
     squawk: undefined,
-    approachSegment: undefined,
+    modelFit: undefined,
   }));
 
   return new Trajectory(icao24, options.callsign, undefined, positionTemplates);

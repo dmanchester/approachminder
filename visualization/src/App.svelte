@@ -96,11 +96,10 @@
       );
 
       return partition(positionWrappers, (wrapper) => {
-        const approachSegment = wrapper.position.approachSegment;
+        const modelFit = wrapper.position.modelFit;
         return (
-          approachSegment &&
-          approachSegment.thresholdDistanceMeters <
-            maxThresholdDistanceMetersForApproach
+          modelFit &&
+          modelFit.thresholdDistance < maxThresholdDistanceMetersForApproach
         );
       });
     });
@@ -206,12 +205,12 @@
       <h1>Aircraft on Approach</h1>
       <AircraftTable
         positionWrappers={positionWrappersAircraftOnApproach}
-        showApproachSegments={true}
+        showModelFits={true}
         bind:icao24ToTrack />
       <h1>Other Aircraft</h1>
       <AircraftTable
         positionWrappers={positionWrappersOtherAircraft}
-        showApproachSegments={false}
+        showModelFits={false}
         bind:icao24ToTrack />
       <div id="bottomRightBox">
         <div id="appName">

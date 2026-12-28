@@ -1,4 +1,4 @@
-import { type ApproachSegment } from "./ApproachSegment";
+import { type ModelFit } from "./ModelFit";
 
 import { type JulianDate } from "cesium";
 
@@ -23,5 +23,5 @@ export type PositionTemplate = {
   trueTrack: number | undefined;
   verticalRate: number | undefined;
   squawk: string | undefined;
-  approachSegment: ApproachSegment | undefined;
+  modelFit: ModelFit | undefined;
 };

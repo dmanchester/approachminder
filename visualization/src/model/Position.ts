@@ -1,4 +1,4 @@
-import { type ApproachSegment } from "./ApproachSegment";
+import { type ModelFit } from "./ModelFit";
 import { type PositionTemplate } from "./PositionTemplate";
 import { Trajectory } from "./Trajectory";
 
@@ -7,7 +7,7 @@ import { JulianDate } from "cesium";
 /**
  * A position of an aircraft at a point in time. Includes a reference to the Trajectory to which it belongs.
  *
- * If the position has been deemed part of an approach to a runway, also includes an ApproachSegment.
+ * If the position has been deemed part of an approach to a runway, also includes a ModelFit.
  */
 export class Position {
   readonly trajectory: Trajectory;
@@ -20,7 +20,7 @@ export class Position {
   readonly trueTrack: number | undefined;
   readonly verticalRate: number | undefined;
   readonly squawk: string | undefined;
-  readonly approachSegment: ApproachSegment | undefined;
+  readonly modelFit: ModelFit | undefined;
 
   constructor(trajectory: Trajectory, template: PositionTemplate) {
     this.trajectory = trajectory;
@@ -33,6 +33,6 @@ export class Position {
     this.trueTrack = template.trueTrack;
     this.verticalRate = template.verticalRate;
     this.squawk = template.squawk;
-    this.approachSegment = template.approachSegment;
+    this.modelFit = template.modelFit;
   }
 }

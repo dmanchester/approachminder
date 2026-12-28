@@ -15,23 +15,29 @@ object Output {
 
   private def scaled(value: Double, scale: Int): BigDecimal = scaled(BigDecimal.valueOf(value), scale)
 
-  private def positionToJsObject(position: OpenSkyPositionReport): JsObject = Json.obj(
-    "longitude" -> position.longitude,
-    "latitude" -> position.latitude,
-    "altitude" -> scaled(position.altitudeMeters, 0),
-    "onGround" -> position.onGround,
-    "velocity" -> position.velocity.map(scaled(_, 0)),
-    "trueTrack" -> position.trueTrack.map(scaled(_, 0)),
-    "verticalRate" -> position.verticalRate.map(scaled(_, 1)),
-    "squawk" -> position.squawk
-  )
+  private def positionToJsObject(position: OpenSkyPositionReport): JsObject = {
+
+    val instant = Instant.ofEpochSecond(position.timePosition.toLong)
+
+    Json.obj(
+      "time" -> DateTimeFormatter.ISO_INSTANT.format(instant),
+      "longitude" -> position.longitude,
+      "latitude" -> position.latitude,
+      "altitude" -> scaled(position.altitudeMeters, 0),
+      "onGround" -> position.onGround,
+      "velocity" -> position.velocity.map(scaled(_, 0)),
+      "trueTrack" -> position.trueTrack.map(scaled(_, 0)),
+      "verticalRate" -> position.verticalRate.map(scaled(_, 1)),
+      "squawk" -> position.squawk
+    )
+  }
 
   private def modelFitToJsObject(modelFitWithDisplayFields: ModelFitWithDisplayFields) = Json.obj(
     "airport" -> modelFitWithDisplayFields.modelFit.model.runway.airport.icaoID,
     "runway" -> modelFitWithDisplayFields.modelFit.model.runway.name,
     "thresholdDistance" -> scaled(modelFitWithDisplayFields.thresholdDistanceInMeters, 0),
-    "verticalDevMeters" -> scaled(modelFitWithDisplayFields.modelFit.deviation.altitudeDevInMeters, 0),
-    "horizontalDevMeters" -> scaled(modelFitWithDisplayFields.horizontalDevInMeters, 0),
+    "verticalDeviation" -> scaled(modelFitWithDisplayFields.modelFit.deviation.altitudeDevInMeters, 0),
+    "horizontalDeviation" -> scaled(modelFitWithDisplayFields.horizontalDevInMeters, 0),
     "stdDevs" -> scaled(modelFitWithDisplayFields.modelFit.deviation.normalizedEuclideanDistance, 1)
   )
 
@@ -44,19 +50,8 @@ object Output {
     }
   }
 
-  private val positionsWithModelFitsWrites = new Writes[Seq[(OpenSkyPositionReport, Option[ModelFitWithDisplayFields])]] {
-
-    override def writes(positionsWithModelFits: Seq[(OpenSkyPositionReport, Option[ModelFitWithDisplayFields])]): JsValue = {
-
-      JsObject( positionsWithModelFits.map { positionWithModelFit =>
-
-        val instant = Instant.ofEpochSecond(positionWithModelFit._1.timePosition.toLong)
-        val formattedInstant = DateTimeFormatter.ISO_INSTANT.format(instant)
-
-        formattedInstant -> positionWithModelFitWrites.writes(positionWithModelFit)
-      })
-    }
-  }
+  private val positionsWithModelFitsWrites: Writes[Seq[(OpenSkyPositionReport, Option[ModelFitWithDisplayFields])]] =
+    Writes.seq(positionWithModelFitWrites)
 
   private val trajectoryWithModelFitsWrites = new Writes[Trajectory[(OpenSkyPositionReport, Option[ModelFitWithDisplayFields])]] {
 

@@ -33,13 +33,13 @@ describe("toTrajectoryCollection()", () => {
           trueTrack: 3.4,
           verticalRate: 5.6,
           squawk: "DEF",
-          approachSegment: {
+          modelFit: {
             airport: "GHI",
-            threshold: "JKL",
-            thresholdDistanceMeters: 7.8,
-            verticalDevMeters: 9.1,
-            horizontalDevMeters: 2.3,
-            normalizedEuclideanDistance: 4.5,
+            runway: "JKL",
+            thresholdDistance: 7.8,
+            verticalDeviation: 9.1,
+            horizontalDeviation: 2.3,
+            stdDevs: 4.5,
           },
         },
         {
@@ -52,7 +52,7 @@ describe("toTrajectoryCollection()", () => {
           trueTrack: 5.5,
           verticalRate: 6.6,
           squawk: "ABC",
-          approachSegment: null,
+          modelFit: null,
         },
       ],
     },
@@ -71,7 +71,7 @@ describe("toTrajectoryCollection()", () => {
           trueTrack: null,
           verticalRate: null,
           squawk: null,
-          approachSegment: null,
+          modelFit: null,
         },
         {
           time: "2023-01-02T00:00:11Z",
@@ -83,7 +83,7 @@ describe("toTrajectoryCollection()", () => {
           trueTrack: null,
           verticalRate: null,
           squawk: null,
-          approachSegment: null,
+          modelFit: null,
         },
       ],
     },
@@ -111,7 +111,7 @@ describe("toTrajectoryCollection()", () => {
     ).toBe(true);
   });
 
-  test("should, within a collection, construct a trajectory position correctly that lacks an approach segment", () => {
+  test("should, within a collection, construct a trajectory position correctly that lacks a model fit", () => {
     expect(trajectoryA.positions[0].longitude).toBe(1.1);
     expect(trajectoryA.positions[0].latitude).toBe(2.2);
     expect(trajectoryA.positions[0].altitude).toBe(3.3);
@@ -120,27 +120,19 @@ describe("toTrajectoryCollection()", () => {
     expect(trajectoryA.positions[0].trueTrack).toBe(5.5);
     expect(trajectoryA.positions[0].verticalRate).toBe(6.6);
     expect(trajectoryA.positions[0].squawk).toBe("ABC");
-    expect(trajectoryA.positions[0].approachSegment).toBeUndefined();
+    expect(trajectoryA.positions[0].modelFit).toBeUndefined();
   });
 
-  test("should, within a collection, construct a trajectory position correctly that has an approach segment", () => {
+  test("should, within a collection, construct a trajectory position correctly that has a model fit", () => {
     // We don't generally bother re-testing the properties that were tested by the previous test. The exception is the
     // boolean (onGround). The previous test checked "true"; this one checks "false".
     expect(trajectoryA.positions[1].onGround).toBe(false);
-    expect(trajectoryA.positions[1].approachSegment!.airport).toBe("GHI");
-    expect(trajectoryA.positions[1].approachSegment!.threshold).toBe("JKL");
-    expect(
-      trajectoryA.positions[1].approachSegment!.thresholdDistanceMeters,
-    ).toBe(7.8);
-    expect(trajectoryA.positions[1].approachSegment!.verticalDevMeters).toBe(
-      9.1,
-    );
-    expect(trajectoryA.positions[1].approachSegment!.horizontalDevMeters).toBe(
-      2.3,
-    );
-    expect(
-      trajectoryA.positions[1].approachSegment!.normalizedEuclideanDistance,
-    ).toBe(4.5);
+    expect(trajectoryA.positions[1].modelFit!.airport).toBe("GHI");
+    expect(trajectoryA.positions[1].modelFit!.runway).toBe("JKL");
+    expect(trajectoryA.positions[1].modelFit!.thresholdDistance).toBe(7.8);
+    expect(trajectoryA.positions[1].modelFit!.verticalDeviation).toBe(9.1);
+    expect(trajectoryA.positions[1].modelFit!.horizontalDeviation).toBe(2.3);
+    expect(trajectoryA.positions[1].modelFit!.stdDevs).toBe(4.5);
   });
 
   test("should convert null values in the data to undefined", () => {

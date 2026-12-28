@@ -75,8 +75,9 @@ class OutputSpec extends Specification {
       trajectoryJson mustEqual stripNewlinesAndLeadingWhitespace("""
         [
           {
-            "icao24":"abc123","callsign":"N1234","category":"Large$","positions":{
-              "1970-01-01T00:00:01Z":{
+            "icao24":"abc123","callsign":"N1234","category":"Large$","positions":[
+              {
+                "time":"1970-01-01T00:00:01Z",
                 "longitude":2,
                 "latitude":3,
                 "altitude":4,
@@ -87,7 +88,8 @@ class OutputSpec extends Specification {
                 "squawk":null,
                 "modelFit":null
               },
-              "1999-12-31T11:59:59Z":{
+              {
+                "time":"1999-12-31T11:59:59Z",
                 "longitude":-122.079,
                 "latitude":37.61,
                 "altitude":456,
@@ -100,12 +102,12 @@ class OutputSpec extends Specification {
                   "airport":"KSFO",
                   "runway":"28L",
                   "thresholdDistance":43,
-                  "verticalDevMeters":54,
-                  "horizontalDevMeters":11,
+                  "verticalDeviation":54,
+                  "horizontalDeviation":11,
                   "stdDevs":1.5
                 }
               }
-            }
+            ]
           }
         ]""")
 

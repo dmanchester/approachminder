@@ -1,4 +1,4 @@
-import { ApproachSegment } from "./ApproachSegment";
+import { ModelFit } from "./ModelFit";
 import { Trajectory } from "./Trajectory";
 import { TrajectoryCollection } from "./TrajectoryCollection";
 
@@ -28,13 +28,13 @@ export type TrajectoryCollectionData = Array<{
     trueTrack: number | null;
     verticalRate: number | null;
     squawk: string | null;
-    approachSegment: {
+    modelFit: {
       airport: string;
-      threshold: string;
-      thresholdDistanceMeters: number;
-      verticalDevMeters: number;
-      horizontalDevMeters: number;
-      normalizedEuclideanDistance: number;
+      runway: string;
+      thresholdDistance: number;
+      verticalDeviation: number;
+      horizontalDeviation: number;
+      stdDevs: number;
     } | null;
   }>;
 }>;
@@ -69,15 +69,15 @@ export function toTrajectoryCollection(data: TrajectoryCollectionData) {
 
   const trajectories = usableData.map((trajectoryData) => {
     const positionTemplates = trajectoryData.positions.map((positionData) => {
-      const approachSegmentData = positionData.approachSegment;
-      const approachSegment = approachSegmentData
-        ? new ApproachSegment(
-            approachSegmentData.airport,
-            approachSegmentData.threshold,
-            approachSegmentData.thresholdDistanceMeters,
-            approachSegmentData.verticalDevMeters,
-            approachSegmentData.horizontalDevMeters,
-            approachSegmentData.normalizedEuclideanDistance,
+      const modelFitData = positionData.modelFit;
+      const modelFit = modelFitData
+        ? new ModelFit(
+            modelFitData.airport,
+            modelFitData.runway,
+            modelFitData.thresholdDistance,
+            modelFitData.verticalDeviation,
+            modelFitData.horizontalDeviation,
+            modelFitData.stdDevs,
           )
         : undefined;
 
@@ -91,7 +91,7 @@ export function toTrajectoryCollection(data: TrajectoryCollectionData) {
         trueTrack: positionData.trueTrack ?? undefined,
         verticalRate: positionData.verticalRate ?? undefined,
         squawk: positionData.squawk ?? undefined,
-        approachSegment,
+        modelFit,
       };
     });
 
