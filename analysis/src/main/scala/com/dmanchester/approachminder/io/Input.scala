@@ -34,10 +34,21 @@ object Input {
     }.sorted
   }
 
+  /**
+   * Parse a callsign as it appears in an OpenSky vector.
+   *
+   * Callsigns have trailing whitespace. (Interestingly, other String vector fields do not.) A callsign that is all
+   * whitespace means no callsign, as does a null one.
+   *
+   * @param rawCallsign The callsign, as it appears in the vector (None if null).
+   * @return The callsign without whitespace, or None if it was null or all whitespace.
+   */
+  private def parseCallsign(rawCallsign: Option[String]): Option[String] =
+    rawCallsign.map(_.trim).filter(_.nonEmpty)
+
   private val openSkyVectorReads: Reads[OpenSkyVector] = (
     (JsPath \ 0).read[String] and
-      // Callsigns (see next line) have trailing whitespace. (Interestingly, other String vector fields do not.)
-      (JsPath \ 1).readNullable[String].map(_.map(_.trim)) and // TODO Cleaner way to write the double "map" (first one gets Option[String]; second one gets String)?
+      (JsPath \ 1).readNullable[String].map(parseCallsign) and
       (JsPath \ 2).read[String] and
       (JsPath \ 3).readNullable[BigInt] and
       (JsPath \ 4).read[BigInt] and
