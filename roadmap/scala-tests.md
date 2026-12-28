@@ -13,6 +13,11 @@ These package-relative lookups now return null. The likely cause is the package 
 
 Fixing these makes `sbt test` pass cleanly: a baseline for everything else.
 
+Once InputSpec runs, add coverage for blank callsigns, which 5a24c00 started reading as no callsign:
+
+- **Through the public API:** a small resource file with one aircraft whose middle report has an all-space callsign. Check that `Input` reads that callsign as `None`, and that `TrajectoryExtraction.openSkyFilesToTrajectories` makes one trajectory, not two. Before 5a24c00, both checks would have failed.
+- **Unit tests of `parseCallsign`:** a padded callsign, an all-space one, an empty one, and `None`. It's `private`, so make it `private[io]`.
+
 ## (b) End-to-end test of the pipeline
 
 Turn an informal technique into a test. Today, the main method in the test code (`mainmethods/Main.scala`) is run before and after a significant change: OpenSky files go in, a `data.json` comes out, and an unchanged hash suggests nothing broke.
