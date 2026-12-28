@@ -16,10 +16,10 @@ object Main extends StrictLogging {
 
     val inputDir = "/home/dan/flight-tracking/opensky-data-as-of--2013-01-12--0029/"
     val filesForModels = "all--2022-11-*.json"
-    val filesForTesting = "all--2022-12-0*.json"
+    val filesForTesting = "all--2022-12-06T*.json"
     val timeGapSecsForPartitioning = 300
     val approachModelIntervalLengthInMeters = 100
-    val maxThresholdDistanceInMeters = 15_000
+    val maxThresholdDistanceInMeters = Int.MaxValue  // No limit, as when the visualization's data.json was first generated
     val maxNormalizedEuclideanDistance = 5.0
     val outputFile = "/tmp/trajectoriesWithBestFits.json"
 

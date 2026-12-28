@@ -73,6 +73,9 @@ Gates currently run from 2,000 m down to 100 m. There's no gate at the threshold
   - Extend further out? The app treats aircraft within 10 km as "on approach".
   - Add a gate at the threshold once real sizes are known?
 
+### Also in the first delivery: retake the README's screenshots
+The README's three screenshots (`images/`) predate the regenerated `data.json`. The runways, threshold distances and table order still match, but some deviations and standard deviations have shifted slightly. The header image (DAL1152 at 18:51:01) changes the most. Also, the 18:51:17 screenshot shows DAL1152 after its trajectory ends, which the current app no longer does. Retake them with the tunnel showing, and check the walkthrough's text against the new screenshots.
+
 ### 7. Show when an aircraft passes outside a gate
 The first idea was to enlarge a gate as an aircraft flies through its wall. That's **tabled**, because it hides the moment an aircraft leaves the historical envelope, arguably the most telling event.
 
