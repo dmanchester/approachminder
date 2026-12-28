@@ -1,22 +1,8 @@
 # Strengthen the Scala tests
 
-Strengthen the tests in `analysis/`. There are four parts, done in order. Part (d) is the largest; if it reaches diminishing returns before the tunnel delivery, the rest can be deferred.
+Strengthen the tests in `analysis/`. Three parts remain, done in order. Part (d) is the largest; if it reaches diminishing returns before the tunnel delivery, the rest can be deferred.
 
-## (a) Fix InputSpec and AIXMSpec
-
-Under `sbt test`, neither spec runs any of its examples, because their classes can't be instantiated:
-
-- **InputSpec** (`io`, line 129) calls `getClass.getResource(s"../resources/$filename")`.
-- **AIXMSpec** (`experimental`, line 13) calls `getResourceAsStream("resources/APT_AIXM_snippet.xml")`.
-
-These package-relative lookups now return null. The likely cause is the package reorganization in da919a7, but that's unconfirmed. The likely fix is to look the resources up by an absolute classpath path, or to move them.
-
-Fixing these makes `sbt test` pass cleanly: a baseline for everything else.
-
-Once InputSpec runs, add coverage for blank callsigns, which 5a24c00 started reading as no callsign:
-
-- **Through the public API:** a small resource file with one aircraft whose middle report has an all-space callsign. Check that `Input` reads that callsign as `None`, and that `TrajectoryExtraction.openSkyFilesToTrajectories` makes one trajectory, not two. Before 5a24c00, both checks would have failed.
-- **Unit tests of `parseCallsign`:** a padded callsign, an all-space one, an empty one, and `None`. It's `private`, so make it `private[io]`.
+Part (a), fixing InputSpec and AIXMSpec and covering blank callsigns, is done: `sbt test` now passes cleanly.
 
 ## (b) End-to-end test of the pipeline
 
@@ -38,5 +24,7 @@ Add unit tests in the style of the existing specs, guided by (c). Include the si
 - `Trajectory` (2): `isPossiblyFixedWingPowered`, `drop`
 - `TrajectoryExtraction` (3): `positionReportsToTrajectories`, `resolveTimeConflicts`, `openSkyFilesToTrajectories`
 - `Runway` (1): `distanceInMetersToThresholdCenter`
+
+**Testing a private method:** test it through the public API where that's practical. Where it isn't, make the method public and test it directly, as with `partitionByICAO24`, `singleOpenSkyFileToVectors` and `parseCallsign`. Don't use `private[pkg]` (the developer decided against it in part (a)). `resolveTimeConflicts` and `positionReportsToTrajectories` are both private today.
 
 Tests on the extraction pipeline should come before the performance fix in finding 1 of [scala-tooling-and-quality.md](scala-tooling-and-quality.md).

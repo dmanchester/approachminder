@@ -43,7 +43,7 @@ object Input {
    * @param rawCallsign The callsign, as it appears in the vector (None if null).
    * @return The callsign without whitespace, or None if it was null or all whitespace.
    */
-  private def parseCallsign(rawCallsign: Option[String]): Option[String] =
+  def parseCallsign(rawCallsign: Option[String]): Option[String] =
     rawCallsign.map(_.trim).filter(_.nonEmpty)
 
   private val openSkyVectorReads: Reads[OpenSkyVector] = (

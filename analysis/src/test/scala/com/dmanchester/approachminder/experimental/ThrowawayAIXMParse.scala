@@ -8,7 +8,7 @@ object ThrowawayAIXMParse {
   def main(args: Array[String]): Unit = {
 
     val (airportHeliports, runways, runwayDirections) = AIXM.parseAptXml("/home/dan/APT_AIXM.xml")
-//    val (airportHeliports, runways, runwayDirections) = AIXM.parseAptXml(JavaxSource.fromInputStream { getClass.getResourceAsStream("resources/APT_AIXM_snippet.xml") })
+//    val (airportHeliports, runways, runwayDirections) = AIXM.parseAptXml(JavaxSource.fromInputStream { getClass.getResourceAsStream("/experimental/APT_AIXM_snippet.xml") })
 
 //    println(s"${airportHeliports.length} airports, ${runways.length} runways, ${runwayDirections.length} runway directions")
 ////    println(Seq(airportHeliports, runways, runwayDirections).mkString("\n"))

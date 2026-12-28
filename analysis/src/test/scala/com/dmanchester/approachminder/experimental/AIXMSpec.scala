@@ -10,7 +10,7 @@ class AIXMSpec extends Specification {
 
     "correctly parse APT XML" in {
 
-      val source = JavaxSource.fromInputStream { getClass.getResourceAsStream("resources/APT_AIXM_snippet.xml") }
+      val source = JavaxSource.fromInputStream { getClass.getResourceAsStream("/experimental/APT_AIXM_snippet.xml") }
       val (airportHeliports, runways, runwayDirections) = AIXM.parseAptXml(source)
 
       airportHeliports.length must beEqualTo(4)

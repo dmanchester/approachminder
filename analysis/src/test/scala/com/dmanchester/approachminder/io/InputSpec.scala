@@ -53,6 +53,26 @@ class InputSpec extends Specification {
   private val pathNotJson = getResourcePath("not-json.txt")
   private val pathOneVectorTwoNonJsonLines = getResourcePath("one-vector--two-non-json-lines.json")
   private val pathOneGoodVectorOneBad = getResourcePath("one-good-vector--one-bad-vector.json")
+  private val pathBlankCallsignMidFlight = getResourcePath("one-aircraft--blank-callsign-mid-flight.json")
+
+  "parseCallsign" should {
+
+    "strip a callsign's trailing whitespace" in {
+      Input.parseCallsign(Some("LAU802  ")) must beSome("LAU802")
+    }
+
+    "read an all-whitespace callsign as no callsign" in {
+      Input.parseCallsign(Some("        ")) must beNone
+    }
+
+    "read an empty callsign as no callsign" in {
+      Input.parseCallsign(Some("")) must beNone
+    }
+
+    "read a null callsign as no callsign" in {
+      Input.parseCallsign(None) must beNone
+    }
+  }
 
   "singleOpenSkyFileToVectors" should {
 
@@ -92,6 +112,14 @@ class InputSpec extends Specification {
           message must contain("error.expected.jsstring")
       }
     }
+
+    "read an all-whitespace callsign as no callsign" in {
+      val result = Input.singleOpenSkyFileToVectors(pathBlankCallsignMidFlight)
+      result must beLike {
+        case SingleOpenSkyFileToVectorsSuccess(vectors) =>
+          vectors.map(_.callsign) mustEqual Seq(Some("LAU802"), Some("LAU802"), None, Some("LAU802"), Some("LAU802"))
+      }
+    }
   }
 
   "openSkyFilesToVectors" should {
@@ -126,5 +154,5 @@ class InputSpec extends Specification {
     }
   }
 
-  private def getResourcePath(filename: String): Path = Paths.get(getClass.getResource(s"../resources/$filename").toURI)
+  private def getResourcePath(filename: String): Path = Paths.get(getClass.getResource(s"/io/$filename").toURI)
 }
