@@ -13,6 +13,8 @@ import { JulianDate } from "cesium";
  * toTrajectoryCollection() (below) to build a TrajectoryCollection instance.
  *
  * Since JSON has no undefined, this type uses null for "no value"; toTrajectoryCollection() converts it to undefined.
+ *
+ * For each field's meaning and unit, see Trajectory, Position and ModelFit.
  */
 export type TrajectoryCollectionData = Array<{
   icao24: string;

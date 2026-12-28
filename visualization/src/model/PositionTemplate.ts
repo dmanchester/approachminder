@@ -11,7 +11,8 @@ import { type JulianDate } from "cesium";
  * This type provides the mechanism by which client code can supply information to the Trajectory constructor for
  * constructing Position instances.
  *
- * This type includes all Position fields *except* trajectory, which the Trajectory constructor provides.
+ * This type includes all Position fields *except* trajectory, which the Trajectory constructor provides. See Position
+ * for each field's meaning and unit.
  */
 export type PositionTemplate = {
   time: JulianDate;
