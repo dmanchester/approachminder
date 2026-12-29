@@ -1,6 +1,5 @@
-package com.dmanchester.approachminder
+package com.dmanchester.approachminder.experimental
 
-import com.dmanchester.approachminder.experimental.{AIXM, AIXMRepository}
 import _root_.io.dylemma.spac.xml.JavaxSource
 
 object ThrowawayAIXMParse {

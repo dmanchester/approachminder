@@ -1,4 +1,4 @@
-package com.dmanchester.approachminder.data
+package com.dmanchester.approachminder.testsupport.data
 
 import com.dmanchester.approachminder.airports.{Airport, RunwaySurfaceTemplate}
 import com.dmanchester.approachminder.geo.LongLat

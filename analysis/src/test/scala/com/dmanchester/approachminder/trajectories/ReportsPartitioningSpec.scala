@@ -1,6 +1,6 @@
 package com.dmanchester.approachminder.trajectories
 
-import com.dmanchester.approachminder.testingtypes.CallsignAndTime
+import com.dmanchester.approachminder.testsupport.types.CallsignAndTime
 import org.specs2.mutable.*
 
 class ReportsPartitioningSpec extends Specification {

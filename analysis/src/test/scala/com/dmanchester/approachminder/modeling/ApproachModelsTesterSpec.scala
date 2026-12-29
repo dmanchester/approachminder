@@ -1,7 +1,7 @@
 package com.dmanchester.approachminder.modeling
 
-import com.dmanchester.approachminder.data.Airports.sfo
-import com.dmanchester.approachminder.data.SFOConstructs.{meanTrajectoryFromSoutheast, sfo28LApproachPointB, sfo28LApproachPointC, sfoRunway28LApproachModel}
+import com.dmanchester.approachminder.testsupport.data.Airports.sfo
+import com.dmanchester.approachminder.testsupport.data.SFOConstructs.{meanTrajectoryFromSoutheast, sfo28LApproachPointB, sfo28LApproachPointC, sfoRunway28LApproachModel}
 import org.specs2.mutable.*
 
 class ApproachModelsTesterSpec extends Specification {

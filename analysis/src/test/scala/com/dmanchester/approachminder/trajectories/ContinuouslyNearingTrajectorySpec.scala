@@ -1,8 +1,8 @@
 package com.dmanchester.approachminder.trajectories
 
-import com.dmanchester.approachminder.data.SFOConstructs.*
 import com.dmanchester.approachminder.geo.{LongLat, LongLatAlt}
-import com.dmanchester.approachminder.resources.TestHelpers.trajectoryFromPositions
+import com.dmanchester.approachminder.testsupport.TestHelpers.trajectoryFromPositions
+import com.dmanchester.approachminder.testsupport.data.SFOConstructs.*
 import org.specs2.mutable.*
 
 class ContinuouslyNearingTrajectorySpec extends Specification {

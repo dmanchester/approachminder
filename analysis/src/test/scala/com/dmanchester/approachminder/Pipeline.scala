@@ -1,10 +1,10 @@
 package com.dmanchester.approachminder
 
 import com.dmanchester.approachminder.airports.RunwayAndReferencePoint
-import com.dmanchester.approachminder.data.Airports.{oak, sfo}
 import com.dmanchester.approachminder.io.Output.openSkyTrajectoriesToJson
 import com.dmanchester.approachminder.io.TrajectoryExtraction
 import com.dmanchester.approachminder.modeling.{ApproachModeling, ApproachesAndLandingsExtraction, TrajectoryTesting}
+import com.dmanchester.approachminder.testsupport.data.Airports.{oak, sfo}
 import com.typesafe.scalalogging.StrictLogging
 
 /**

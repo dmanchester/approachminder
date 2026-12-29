@@ -1,6 +1,6 @@
 package com.dmanchester.approachminder.trajectories
 
-import com.dmanchester.approachminder.resources.TestHelpers.trajectoryFromPositions
+import com.dmanchester.approachminder.testsupport.TestHelpers.trajectoryFromPositions
 import org.specs2.mutable.*
 
 class TrajectorySpec extends Specification {

@@ -1,4 +1,4 @@
-package com.dmanchester.approachminder.resources
+package com.dmanchester.approachminder.testsupport
 
 import com.dmanchester.approachminder.geo.{HasLongLat, HasLongLatAlt}
 import com.dmanchester.approachminder.trajectories.Trajectory

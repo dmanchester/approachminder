@@ -1,7 +1,7 @@
 package com.dmanchester.approachminder.math
 
 import com.dmanchester.approachminder.modeling.ApproachModeling
-import com.dmanchester.approachminder.resources.TestHelpers.significantFigures
+import com.dmanchester.approachminder.testsupport.TestHelpers.significantFigures
 import org.specs2.mutable.*
 
 class MeanAngleAndAltitudeSpec extends Specification {

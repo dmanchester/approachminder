@@ -1,10 +1,10 @@
-package com.dmanchester.approachminder.data
+package com.dmanchester.approachminder.testsupport.data
 
-import com.dmanchester.approachminder.data.Airports.{sfo, sfoData}
 import com.dmanchester.approachminder.geo.{GeographicCalculator, HasLongLat, LongLat, LongLatAlt, Polygon}
 import com.dmanchester.approachminder.math.MathUtils.feetToMeters
 import com.dmanchester.approachminder.math.{MeanAngleAndAltitude, PolarAngle}
 import com.dmanchester.approachminder.modeling.ApproachModel
+import com.dmanchester.approachminder.testsupport.data.Airports.{sfo, sfoData}
 
 object SFOConstructs {
 

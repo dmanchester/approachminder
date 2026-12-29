@@ -1,8 +1,8 @@
 package com.dmanchester.approachminder.experimental
 
-import com.dmanchester.approachminder.data.Airports.sfo
-import com.dmanchester.approachminder.data.SFOConstructs.sfoCalculator
 import com.dmanchester.approachminder.math.{AngleAndAltitude, PolarAngle}
+import com.dmanchester.approachminder.testsupport.data.Airports.sfo
+import com.dmanchester.approachminder.testsupport.data.SFOConstructs.sfoCalculator
 import org.specs2.mutable.*
 
 class ClusteringSpec extends Specification {

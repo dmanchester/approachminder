@@ -1,9 +1,9 @@
 package com.dmanchester.approachminder.geo
 
-import com.dmanchester.approachminder.data.Airports.sfoData
-import com.dmanchester.approachminder.data.SFOConstructs.*
 import com.dmanchester.approachminder.math.AngleAndRelativePosition
-import com.dmanchester.approachminder.resources.TestHelpers.{beCloseInTwoDimensionsTo, significantFigures}
+import com.dmanchester.approachminder.testsupport.TestHelpers.{beCloseInTwoDimensionsTo, significantFigures}
+import com.dmanchester.approachminder.testsupport.data.Airports.sfoData
+import com.dmanchester.approachminder.testsupport.data.SFOConstructs.*
 import org.specs2.mutable.*
 
 class GeographicCalculatorSpec extends Specification {

@@ -1,8 +1,8 @@
 package com.dmanchester.approachminder.trajectories
 
-import com.dmanchester.approachminder.data.SFOConstructs.*
 import com.dmanchester.approachminder.geo.{LongLat, LongLatAlt}
-import com.dmanchester.approachminder.resources.TestHelpers.{significantFigures, trajectoryFromPositions}
+import com.dmanchester.approachminder.testsupport.TestHelpers.{significantFigures, trajectoryFromPositions}
+import com.dmanchester.approachminder.testsupport.data.SFOConstructs.*
 import com.dmanchester.approachminder.trajectories.TrajectoryUtils.{continuouslyNearingSegmentsEndingAt, continuouslyNearingSegmentsStartingAt}
 import org.specs2.mutable.*
 

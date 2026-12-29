@@ -1,8 +1,8 @@
 package com.dmanchester.approachminder.modeling
 
-import com.dmanchester.approachminder.data.SFOConstructs.*
 import com.dmanchester.approachminder.math.{MeanAngleAndAltitude, PolarAngle}
-import com.dmanchester.approachminder.resources.TestHelpers.significantFigures
+import com.dmanchester.approachminder.testsupport.TestHelpers.significantFigures
+import com.dmanchester.approachminder.testsupport.data.SFOConstructs.*
 import org.specs2.mutable.*
 
 class ApproachModelSpec extends Specification {

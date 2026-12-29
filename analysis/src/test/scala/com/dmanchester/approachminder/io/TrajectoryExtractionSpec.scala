@@ -2,7 +2,7 @@ package com.dmanchester.approachminder.io
 
 import com.dmanchester.approachminder.io.TrajectoryExtraction.{openSkyFilesToTrajectories, partitionByICAO24}
 import com.dmanchester.approachminder.positionreports.HasICAO24
-import com.dmanchester.approachminder.testingtypes.ICAO24WithSomeText
+import com.dmanchester.approachminder.testsupport.types.ICAO24WithSomeText
 import org.specs2.mutable.*
 
 import java.nio.file.Paths

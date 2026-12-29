@@ -1,9 +1,9 @@
 package com.dmanchester.approachminder.modeling
 
 import com.dmanchester.approachminder.airports.RunwayAndReferencePoint
-import com.dmanchester.approachminder.data.Airports.{oak, sfo}
 import com.dmanchester.approachminder.geo.LongLatAlt
-import com.dmanchester.approachminder.resources.TestHelpers.{beCloseInThreeDimensionsTo, significantFigures, trajectoryFromPositions}
+import com.dmanchester.approachminder.testsupport.TestHelpers.{beCloseInThreeDimensionsTo, significantFigures, trajectoryFromPositions}
+import com.dmanchester.approachminder.testsupport.data.Airports.{oak, sfo}
 import org.specs2.mutable.Specification
 
 class ApproachesAndLandingsExtractionSpec extends Specification {

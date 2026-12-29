@@ -1,4 +1,4 @@
-package com.dmanchester.approachminder.testingtypes
+package com.dmanchester.approachminder.testsupport.types
 
 import com.dmanchester.approachminder.positionreports.HasCallsignAndTime
 

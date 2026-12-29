@@ -1,9 +1,9 @@
 package com.dmanchester.approachminder.airports
 
-import com.dmanchester.approachminder.data.Airports.sfo
-import com.dmanchester.approachminder.data.SFOConstructs.*
 import com.dmanchester.approachminder.geo.LongLat
-import com.dmanchester.approachminder.resources.TestHelpers.{beCloseInTwoDimensionsTo, significantFigures}
+import com.dmanchester.approachminder.testsupport.TestHelpers.{beCloseInTwoDimensionsTo, significantFigures}
+import com.dmanchester.approachminder.testsupport.data.Airports.sfo
+import com.dmanchester.approachminder.testsupport.data.SFOConstructs.*
 import org.specs2.mutable.*
 
 class AirportAndRunwaySurfaceAndRunwaySpec extends Specification {

@@ -44,8 +44,9 @@ Work items 7–8 in [`roadmap/approach-tunnel.md`](roadmap/approach-tunnel.md): 
 #### Decide the fate of the `experimental` package
 `experimental` (about 340 lines) sits in the main code. Its parts will likely go different ways. Six of the code's TODOs and FIXMEs are in it or its specs.
 
-- **AIXM** (`AIXM`, `AIXMRepository`; about 230 lines) stays relevant. It parses AIXM, a standard file format for aviation data, and extracts runway geometry: the data that's currently hard-coded for KSFO and KOAK (`src/test/.../data/Airports.scala`). Finish it and move it out of `experimental`. It's a candidate source of runway data for work item 5, "Generalize beyond KSFO 28L", in [`roadmap/approach-tunnel.md`](roadmap/approach-tunnel.md), and perhaps of taxiway geometry for R7.
+- **AIXM** (`AIXM`, `AIXMRepository`; about 230 lines) stays relevant. It parses AIXM, a standard file format for aviation data, and extracts runway geometry: the data that's currently hard-coded for KSFO and KOAK (`src/test/.../testsupport/data/Airports.scala`). Finish it and move it out of `experimental`. It's a candidate source of runway data for work item 5, "Generalize beyond KSFO 28L", in [`roadmap/approach-tunnel.md`](roadmap/approach-tunnel.md), and perhaps of taxiway geometry for R7.
 - **Clustering and TrajectoryTree** (about 110 lines) may well be superseded by R6 in *Make the analysis a more rigorous ML solution*. If so, delete them.
+- **`ThrowawayAIXMParse`** (about 30 lines, in `experimental` under `src/test`) is a one-off main method. It parses the full FAA AIXM file from a hard-coded path in the developer's home directory and runs `AIXMRepository`'s diagnostic methods (`checkAirportRunwaysThrowaway`, `printAirportDetails`) on every airport. Decide its fate along with AIXM's: delete it, or turn it into a proper tool or test.
 
 #### Cache `GeographicCalculator` results
 From [GitHub issue #1](https://github.com/dmanchester/approachminder/issues/1). During typical use, `GeographicCalculator` repeats some calculations, which could probably be cached.
