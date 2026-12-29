@@ -1,17 +1,8 @@
 # Strengthen the Scala tests
 
-Strengthen the tests in `analysis/`. Three parts remain, done in order. Part (d) is the largest; if it reaches diminishing returns before the tunnel delivery, the rest can be deferred.
+Strengthen the tests in `analysis/`. Two parts remain, done in order. Part (d) is the largest; if it reaches diminishing returns before the tunnel delivery, the rest can be deferred.
 
-Part (a), fixing InputSpec and AIXMSpec and covering blank callsigns, is done: `sbt test` now passes cleanly.
-
-## (b) End-to-end test of the pipeline
-
-Turn an informal technique into a test. Today, the main method in the test code (`mainmethods/Main.scala`) is run before and after a significant change: OpenSky files go in, a `data.json` comes out, and an unchanged hash suggests nothing broke.
-
-- **Keep the main method,** sharing code with the test where possible. This overlaps R9 in [ml-recommendations.md](ml-recommendations.md) and finding 7 in [scala-tooling-and-quality.md](scala-tooling-and-quality.md): `Main` lives in `src/test` and has hard-coded paths.
-- **Cut down the input** so the test runs quickly. Committing a sample of raw OpenSky files to the repo is fine.
-- **Assert on more than a hash.** A failure should show *how* the output changed, and an intentional change should be accepted by updating the expected output: a golden-file, or snapshot, test.
-- **Timing:** this comes before the version bump and tooling work, so it can confirm that those changes leave the output unchanged.
+Parts (a) and (b) are done. `sbt test` passes cleanly, and `PipelineSpec` is an end-to-end golden-file test of the pipeline (see its Scaladoc for how to accept an intended change).
 
 ## (c) Find where tests would add the most value
 

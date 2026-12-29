@@ -30,7 +30,7 @@ The document is meant both for people reading it and for future coding sessions 
 
 ## 1. How the pipeline works
 
-The entry point is `analysis/src/test/scala/com/dmanchester/approachminder/mainmethods/Main.scala`. Its parameters are fixed in the code:
+The entry point is `analysis/src/test/scala/com/dmanchester/approachminder/PipelineMain.scala`, which runs `Pipeline`. Its parameters are fixed in the code:
 
 | Parameter | Value |
 |---|---|
@@ -62,7 +62,7 @@ Altitude is OpenSky's **geometric (GNSS-based) altitude** (`OpenSkyPositionRepor
 
 Each segment is scored on its own; nothing is carried over from one segment of a flight to the next.
 
-### Experimental (not called from `Main`)
+### Experimental (not called from `Pipeline`)
 
 - `experimental/Clustering.scala` wraps Apache Commons Math's `DBSCANClusterer`. It uses a custom 3-D distance that combines horizontal distance with altitude difference. Only `ClusteringSpec` calls it.
 - `experimental/TrajectoryTree.scala` is a stub. Its comments describe replacing the single average path per runway with several clustered positions at each distance. This is the README's planned support for "sub-approaches", such as the two paths that join at waypoint CEPIN for SFO runway 28R.
@@ -163,7 +163,7 @@ They are in priority order. R1 fixes the structural problem in 4.1, and R2 provi
 
 ### R3. Tune settings on held-out data
 
-- The values fixed in `Main` (100 m, 5.0, 15 km, 300 s), and any new ones such as the alert threshold and the persistence settings, are hyperparameters.
+- The values fixed in `PipelineMain` and `Pipeline.RunParams` (100 m, 5.0, 15 km, 300 s), and any new ones such as the alert threshold and the persistence settings, are hyperparameters.
 - Split the data by time into training, validation and test periods. Tune on validation only, using rolling-origin cross-validation (train on earlier data, validate on the period right after). Use the test period once, for the final numbers.
 
 ### R4. Make runway association probabilistic and accumulate evidence
@@ -204,7 +204,7 @@ They are in priority order. R1 fixes the structural problem in 4.1, and R2 provi
 ### R9. Make results reproducible
 
 - Record each run's input files, settings, code version and metrics. Even a CSV file of results per run would work.
-- Move `Main` out of `src/test` into a proper training and evaluation entry point under `src/main`.
+- Move `Pipeline` and `PipelineMain` out of `src/test` into a proper training and evaluation entry point under `src/main`.
 
 ---
 
@@ -271,7 +271,7 @@ Evaluate each stage against the current one-cluster model, using the R2 metrics:
 
   R9 can be done alongside the others.
 - **Context:** `README.md` describes the goal and the incidents that motivate it. The "Future Development" section plans approach-path clustering, alerting, and model display, which R6 and R5 inform.
-- **Data:** the OpenSky data lives outside the repository, at the absolute path in `Main` (`inputDir`). Confirm it is available before planning runs.
+- **Data:** the OpenSky data lives outside the repository, at the absolute path in `PipelineMain` (`inputDir`). Confirm it is available before planning runs. A small sample, merged into a few files, is in the repository for `PipelineSpec`.
 - **Tests:** the project uses specs2 (for example `modeling/ApproachModelSpec.scala`). Add specs alongside any new scoring, association or evaluation code.
 - **Downstream contract:** the output JSON (`io/Output.openSkyTrajectoriesToJson`) is read by `visualization/`. R1 (association status) and R4 (probabilities) change the shape of a fit. Update the TypeScript models in `visualization/src/model/` to match.
 - **Project conventions:** see the repository's `CLAUDE.md` and the user's memory notes. In particular, draft changes and wait for review before committing.

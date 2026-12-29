@@ -84,7 +84,7 @@ From the developer, except where marked as a suggestion.
 
 ### Persist the labels
 
-The labels are transient today: `Main` extracts them, logs how many there are, and passes them straight to `constructModels`. Persisting them would allow human review, among other things.
+The labels are transient today: `Pipeline` extracts them, logs how many there are, and passes them straight to `constructModels`. Persisting them would allow human review, among other things.
 
 Suggestions:
 

@@ -12,7 +12,7 @@ This is the to-do list for ApproachMinder. Planned work is ordered by priority; 
 
 | Item | Status | Area | Summary |
 |------|--------|------|---------|
-| [Strengthen the Scala tests](roadmap/scala-tests.md) | In progress | analysis | (b) An end-to-end golden-file test of the pipeline; (c) an analysis of where tests would add the most value; (d) unit tests guided by it. |
+| [Strengthen the Scala tests](roadmap/scala-tests.md) | In progress | analysis | (c) An analysis of where tests would add the most value; (d) unit tests guided by it. |
 | [Scala version bump and tooling](roadmap/scala-tooling-and-quality.md) | Queued | analysis | Latest Scala 2.13.x and sbt, plus only the library upgrades the tooling needs. Then scalafmt, compiler warnings, Scalafix, `-Werror` and `sbt check`. Clear out `build.sbt`'s version-history comments. |
 | [Code review of `analysis/`, then TODO cleanup](roadmap/scala-tooling-and-quality.md) | Queued | analysis | Run `/code-review` on `analysis/` and fix what it finds, along with the quality findings. Then resolve the remaining TODOs outside `experimental`. |
 | [Address the remaining Scala quality findings](roadmap/scala-tooling-and-quality.md) | Queued | analysis | Findings 1 (quadratic `List` handling in the pipeline), 5, 6 and 8, unless the code review has already covered them. |
@@ -55,7 +55,7 @@ From [GitHub issue #1](https://github.com/dmanchester/approachminder/issues/1). 
 - **Related:** finding 8 in [`roadmap/scala-tooling-and-quality.md`](roadmap/scala-tooling-and-quality.md) notes that `contains` rebuilds a projected polygon on every call. Finding 1's quadratic list handling is a separate performance problem, worth profiling at the same time.
 
 #### Check the `data.json` format across languages
-Add an automated check that the analysis's output matches what the visualization expects: for example, validate Scala-generated output against the TypeScript type `TrajectoryCollectionData`. The end-to-end pipeline test, part (b) of [`roadmap/scala-tests.md`](roadmap/scala-tests.md), covers part of this.
+Add an automated check that the analysis's output matches what the visualization expects: for example, validate Scala-generated output against the TypeScript type `TrajectoryCollectionData`. The end-to-end pipeline test, `PipelineSpec`, keeps the analysis's expected output in `analysis/src/test/resources/pipeline/expected-output.json`, which such a check could validate.
 
 #### Upgrade TypeScript and library dependencies
 Upgrade the libraries the visualization code (TypeScript) depends on, and TypeScript itself.
@@ -72,6 +72,7 @@ Upgrade Scala itself and the libraries the Scala code uses, beyond the patch-lev
 - **Major-version upgrades:** read the docs first to see what's new.
 - **Staging:** there's probably a "best place" to get the libraries to while still on Scala 2.x. Moving to Scala 3.x could open up further library upgrades after that.
 - **Open question:** are any of the current libraries incompatible with Scala 3.x?
+- **After a play-json 3.x upgrade:** consider diffson (`diffson-play-json`) for `PipelineSpec`'s comparison. It reports differences between JSON documents by path, for example `/12/positions/5/modelFit`, which could replace the test's line-by-line formatting. Its play-json module needs play-json 3.x; the project is on 2.10.
 
 #### Improve the labeling of approaches and landings
 The analysis can mislabel takeoff rolls, go-arounds and overflights as landings, and the approach models are trained on those labels. Ideas for fixing this, starting with checking that the aircraft slows down on the runway or is reported on the ground, are in [`roadmap/landing-labeling.md`](roadmap/landing-labeling.md).
@@ -99,9 +100,9 @@ An ML review of the analysis code produced nine recommendations. The details, in
 - **R6.** Several approach paths per runway: a mixture model based on Gaffney's work.
 - **R7.** Wrong-runway, taxiway and wrong-airport approaches: document the limits, and mitigate partially with hazard targets.
 - **R8.** Better inputs: clean labels, more features, a comparison against a discriminative classifier.
-- **R9.** Reproducible runs, and moving `Main` out of `src/test`.
+- **R9.** Reproducible runs, and moving `Pipeline` and `PipelineMain` out of `src/test`.
 
 Notes:
 - **Suggested order** (from the review; not confirmed): R1 and R2, then R3, R5, R4 and R6, then R7 and R8.
 - **R1 and R4 change the output format.**
-- **R9** overlaps part (b) of *Strengthen the Scala tests*.
+- **R9:** `PipelineMain` and the end-to-end test `PipelineSpec` now share the pipeline's code (`Pipeline`), but all three are still in `src/test`.

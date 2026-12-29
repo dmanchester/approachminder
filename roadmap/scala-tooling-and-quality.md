@@ -16,6 +16,8 @@ The review's overall verdict: "solid, above average for a proof of concept" (abo
 
 Reasons: the warnings fix cheap issues first; fixes from the review then follow the house style and pass `sbt check`; and reviewing mechanical tooling diffs isn't useful.
 
+**Checking for changes in output:** none of the tooling steps should change the analysis's output. `PipelineSpec`, the end-to-end golden-file test, checks this as part of `sbt test`.
+
 **Exception:** if you already suspect a bug in some code, review it before Scalafix's `RemoveUnused` runs, because code that's unused can itself be the bug.
 
 ## Tooling
@@ -73,7 +75,7 @@ In Scala 2.13, `Seq` defaults to `List`, so appending, `.last` and indexing take
 - `ReportsPartitioning`: `:+` and `.last` for every report
 - `TrajectoryUtils.continuouslyNearingSegments*`: `trajectory.segments(i)` inside loops
 
-This is the biggest practical problem, because `Main` processes a month of data.
+This is the biggest practical problem, because `PipelineMain` processes a month of data.
 
 - **Suggested fix:** `Vector` or builders; `groupBy` plus a stable sort in place of the ICAO24 fold.
 - **Order:** do this before scaling up the input data. The pipeline has "TODO Add tests" (finding 7), so tests should come first.
@@ -105,7 +107,7 @@ This is the biggest practical problem, because `Main` processes a month of data.
 These are refactoring candidates, not bugs. They're easier with tests in place.
 
 ### Finding 7: unfinished project structure
-- **`Main`** lives under `src/test` with hard-coded paths. This overlaps R9 in [ml-recommendations.md](ml-recommendations.md).
+- **`PipelineMain`** and **`Pipeline`** live under `src/test`, and `PipelineMain` has hard-coded paths. This overlaps R9 in [ml-recommendations.md](ml-recommendations.md).
 - **The `experimental` package** (about 340 lines) sits in `main`. Move it out or delete it?
 - **`build.sbt`** has TODOs and the `jai_core` exclude workaround.
 - **TODO/FIXME/HACK comments:** 27 across `analysis/`. See [TODO and FIXME comments](#todo-and-fixme-comments) below.
