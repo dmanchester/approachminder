@@ -33,14 +33,13 @@ class PolarAngleSpec extends Specification {
   "fromRadians" should {
 
     "normalize radians to (-Pi, Pi]" in {
-      // fromRadians only removes whole turns (multiples of 2 * Pi), so it can describe an angle differently than
-      // fromCompassDegrees does. For example, fromRadians(1.5 * Pi) keeps 1.5 * Pi, while fromCompassDegrees(180.0) gives
-      // -Pi / 2; so the two instances aren't ==.
+      // The same range as fromCompassDegrees gives.
       PolarAngle.fromRadians(1.5 * Pi).asRadians must beCloseTo(-Pi / 2 within significantFigures)
       PolarAngle.fromRadians(-1.75 * Pi).asRadians must beCloseTo(Pi / 4 within significantFigures)
-    }.pendingUntilFixed("fromRadians doesn't normalize to (-Pi, Pi]")
+      PolarAngle.fromRadians(-Pi).asRadians must beCloseTo(Pi within significantFigures)  // atan2 can return -Pi
+    }
 
-    "convert radians to compass degrees" in {
+    "convert radians to compass degrees in [0, 360)" in {
 
       PolarAngle.fromRadians(0).asCompassDegrees must beCloseTo(90.0 within significantFigures)
       PolarAngle.fromRadians(Pi).asCompassDegrees must beCloseTo(270.0 within significantFigures)
@@ -52,9 +51,8 @@ class PolarAngleSpec extends Specification {
       // Examine values at the -3*Pi/2 discontinuity.
       PolarAngle.fromRadians(-3*Pi/2).asCompassDegrees must beCloseTo(0.0 within significantFigures)
       PolarAngle.fromRadians(-3*Pi/2 + 0.000001).asCompassDegrees must beCloseTo(360.0 within significantFigures)
-    }
 
-    "convert radians outside (-2 * Pi, 2 * Pi) to compass degrees" in {
+      // Examine values outside (-2*Pi, 2*Pi).
       PolarAngle.fromRadians(4*Pi).asCompassDegrees must beCloseTo(90.0 within significantFigures)
       PolarAngle.fromRadians(-3*Pi).asCompassDegrees must beCloseTo(270.0 within significantFigures)
     }

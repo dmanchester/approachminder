@@ -15,7 +15,7 @@ case class PolarAngle private(asCompassDegrees: Double, asRadians: Double) {
    * @param that The other angle.
    * @return The difference between the angles. -- If the shortest arc from this angle to "that" runs counterclockwise,
    *         the result is positive. If the shortest arc runs clockwise, the result is negative. -- For example,
-   *         PolarAngle.asCompassDegrees(135.0).minus(PolarAngle.asCompassDegrees(90.0)) is 45.0.
+   *         PolarAngle.fromCompassDegrees(135.0).minusAsDegrees(PolarAngle.fromCompassDegrees(90.0)) is 45.0.
    */
   def minusAsDegrees(that: PolarAngle): Double = {
 
@@ -51,14 +51,19 @@ object PolarAngle {
 
   def fromRadians(radians: Double): PolarAngle = {
 
-    val radiansNormalized = radians % (2.0*Pi)  // in range (-2*pi, 2*pi)
+    val radiansPartiallyNormalized = radians % (2.0*Pi)  // in range (-2*pi, 2*pi)
 
-    // The function that maps radians to compass degrees is discontinuous. Its component segments  have the same
+    val radiansNormalized = radiansPartiallyNormalized match {
+      case x if x <= -Pi => x + 2.0*Pi
+      case x if x > Pi   => x - 2.0*Pi
+      case x             => x
+    }  // in range (-pi, pi]
+
+    // The function that maps radians to compass degrees is discontinuous. Its component segments have the same
     // slope (-180/pi). They differ only in their y-intercept.
     val yIntercept = radiansNormalized match {
-      case x if -1.5*Pi < x && x <= 0.5*Pi =>  90.0
-      case x if x > 0.5*Pi =>                 450.0
-      case x if x <= -1.5*Pi =>              -270.0
+      case x if x <= 0.5*Pi => 90.0
+      case x  /* x > 0.5*Pi */ => 450.0
     }
 
     val degreesNormalized = -180.0/Pi * radiansNormalized + yIntercept

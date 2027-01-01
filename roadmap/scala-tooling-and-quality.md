@@ -4,7 +4,7 @@ This file covers the Scala code in `analysis/`. It brings that code's tooling up
 
 That review was done in a Claude Code web session that couldn't compile the code or run its tests. Findings marked **unverified** come from reading the code only.
 
-The review's overall verdict: "solid, above average for a proof of concept" (about B+). Strengths: clear domain modeling with sealed ADTs, invariants enforced at construction, immutable and functional style, good Scaladoc, sound UTM/JTS geometry, and substantial tests. The main gaps are performance at real data volumes (finding 1) and a few invariants the types don't fully enforce (finding 2).
+The review's overall verdict: "solid, above average for a proof of concept" (about B+). Strengths: clear domain modeling with sealed ADTs, invariants enforced at construction, immutable and functional style, good Scaladoc, sound UTM/JTS geometry, and substantial tests. The main gaps are performance at real data volumes (finding 1) and a few invariants the types don't fully enforce.
 
 ## Recommended order
 1. Version bump
@@ -63,10 +63,10 @@ The code is on Scala 2.13.14 and sbt 1.9.6. Scalafix's semanticdb plugin is publ
 ### 6. Formal `/code-review` of `analysis/`
 Review the whole `analysis/` directory, not a diff: about 5,000 lines (about 2,760 main, 2,170 test). `medium` or `high` effort was suggested.
 
-- **Open questions:** the effort level; whether to give the review the findings below as known issues. It may rediscover findings 2 and 3.
+- **Open questions:** the effort level; whether to give the review the findings below as known issues. It may rediscover finding 3.
 
 ## Quality findings
-Suggested priority: finding 1 first, then 2 and 3, then 5–8 as cleanup.
+Suggested priority: finding 1 first, then 3, then 5–8 as cleanup.
 
 ### Finding 1: quadratic data handling
 In Scala 2.13, `Seq` defaults to `List`, so appending, `.last` and indexing take linear time. Inside loops that makes four places quadratic:
@@ -79,12 +79,6 @@ This is the biggest practical problem, because `PipelineMain` processes a month 
 
 - **Suggested fix:** `Vector` or builders; `groupBy` plus a stable sort in place of the ICAO24 fold.
 - **Order:** do this before scaling up the input data. The tests it needed first, on time conflicts and trajectory assembly in `TrajectoryExtractionSpec`, are in place.
-
-### Finding 2: `PolarAngle` equality is inconsistent
-- **The problem:** `fromCompassDegrees` normalizes to (−π, π], but `fromRadians` only reduces modulo 2π. So `fromRadians(1.5 * Pi)` and `fromCompassDegrees(180)` describe the same angle but aren't `==`.
-- **Impact:** latent, since main code doesn't compare angles with `==`. Still, it's a broken invariant on a core value type.
-- **Suggested fix:** normalize the same way in both factories.
-- **Test:** a test in `PolarAngleSpec` reproduces this, marked with specs2's `pendingUntilFixed`, so it reports as pending. Once the bug is fixed, it reports a failure until the marker is removed.
 
 ### Finding 3: `extractOneForSegment` computes the matching candidate twice (unverified)
 - **The problem:** `collectFirst` over a `match` body becomes a `PartialFunction`. `isDefinedAt` and `apply` each evaluate `ApproachAndLanding.newOption`, so it runs twice for the runway that matches. The code also reads as if it could throw a `MatchError`.
