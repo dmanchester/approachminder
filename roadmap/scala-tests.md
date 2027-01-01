@@ -33,7 +33,7 @@ Claude Code read the main code outside `experimental` and the existing specs.
 Add unit tests in the style of the existing specs, in this order. Remove each "TODO Add tests" comment as its tests land. Steps 1–3 are the core; if step 4 reaches diminishing returns before the tunnel delivery, it can be deferred.
 
 1. **Extraction:** done. The performance fix in finding 1 is no longer waiting on tests.
-2. **Critical path:** `TrajectoryTesting.testForBestFits` (using `SFOConstructs.sfoRunway28LApproachModel`) and `ApproachModeling.constructModels`.
+2. **Critical path:** done.
 3. **The remaining TODOs:** `isPossiblyFixedWingPowered` (`None`, blank, fixed-wing, rotorcraft), `drop` (including `None` when fewer than two positions remain) and `distanceInMetersToThresholdCenter`. Also remove `drop`'s "Confirm how this method is used" TODO.
 4. **Findings 2 and 4:** tests that reproduce them. Set a time limit on constructing finding 4's case; if it can't be constructed, record why.
 
