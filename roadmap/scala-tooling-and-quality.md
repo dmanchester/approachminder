@@ -63,10 +63,10 @@ The code is on Scala 2.13.14 and sbt 1.9.6. Scalafix's semanticdb plugin is publ
 ### 6. Formal `/code-review` of `analysis/`
 Review the whole `analysis/` directory, not a diff: about 5,000 lines (about 2,760 main, 2,170 test). `medium` or `high` effort was suggested.
 
-- **Open questions:** the effort level; whether to give the review the findings below as known issues. It may rediscover findings 2–4.
+- **Open questions:** the effort level; whether to give the review the findings below as known issues. It may rediscover findings 2 and 3.
 
 ## Quality findings
-Suggested priority: finding 1 first, then 2–4, then 5–8 as cleanup.
+Suggested priority: finding 1 first, then 2 and 3, then 5–8 as cleanup.
 
 ### Finding 1: quadratic data handling
 In Scala 2.13, `Seq` defaults to `List`, so appending, `.last` and indexing take linear time. Inside loops that makes four places quadratic:
@@ -91,12 +91,6 @@ This is the biggest practical problem, because `PipelineMain` processes a month 
 - **Suggested fix:** `iterator.flatMap(...).nextOption()`.
 - **Test:** none can catch this: `ApproachAndLanding.newOption` is pure, so evaluating it twice gives the same result.
 
-### Finding 4: crash in `TrajectoryUtils.interpolateAtIntervals`
-- **The problem:** if floating-point noise puts a target distance just outside [0, 1] on every remaining segment, the recursion eventually calls `.head` on an empty `Seq`. This is rare.
-- **Confirmed:** a trajectory that ends exactly 1,000 m from the reference point, with 1,000 m among the distances to interpolate at, can get a relative position of 1.0000000000000002 on its last segment, and crash. Such cases took a targeted search to find.
-- **Suggested fix:** a guard.
-- **Test:** a test in `TrajectoryUtilsSpec` reproduces this with three such trajectories, marked with `pendingUntilFixed` like finding 2's.
-
 ### Finding 5: validation mixes exceptions and `Option`
 - **The problem:** `newOption` factories return `Option`, while `BoundedBigDecimals.apply`, `MathUtils.circularMeanAndStdDevDegrees`, `Trajectory.truncateWhere` and the `Airport` constructor throw.
 - **To decide:** which convention to standardize on.
@@ -120,6 +114,7 @@ These are refactoring candidates, not bugs. They're easier with tests in place.
 - `contains` rebuilds the projected polygon on every call (already marked TODO).
 - `geometryFactory` is a `def`, not a `val`.
 - `intersection` gives NaN for a zero-length segment.
+- `pointOnHalflineAtDistance` could return `None` because of floating-point noise, if a segment ends exactly where its line passes closest to the reference point and that distance is one `interpolateAtIntervals` interpolates at. `interpolateAtIntervals` would then crash. This is probably far rarer than the noise it now tolerates.
 
 ## TODO and FIXME comments
 As of 2027-01-01, there are 19 across `analysis/`, including `build.sbt` and the test code. Each group is handled by:

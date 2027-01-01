@@ -7,6 +7,11 @@ import scala.annotation.tailrec
 
 object TrajectoryUtils {
 
+  // How far outside [0.0, 1.0] a relative position from GeographicCalculator.pointOnHalflineAtDistance can be and still
+  // count as on the segment. Floating-point noise can put a point that lies exactly on a segment's end point (or start
+  // point) just past it, at a relative position like 1.0000000000000002.
+  private val relativePositionTolerance = 1e-9
+
   def positionsToSegments[P](positions: Seq[P]): Seq[(P, P)] = positions.sliding(2).toSeq.map { segment => (segment(0), segment(1)) }
 
   @throws(classOf[IndexOutOfBoundsException])
@@ -115,13 +120,14 @@ object TrajectoryUtils {
         case Some(theDistancesInMeters) =>
           val currentSegment = segments.head
           val interpolatedPosition = calculator.pointOnHalflineAtDistance(currentSegment._1, currentSegment._2, referencePoint, theDistancesInMeters.currentValue.toDouble).filter { theInterpolatedPosition =>
-            0.0 <= theInterpolatedPosition.relativePosition && theInterpolatedPosition.relativePosition <= 1.0
+            -relativePositionTolerance <= theInterpolatedPosition.relativePosition && theInterpolatedPosition.relativePosition <= 1.0 + relativePositionTolerance
           }
 
           val (updatedSegments, updatedDistances, updatedAccumulator) = interpolatedPosition.map { theInterpolatedPosition =>
             // Successfully interpolated a position along currentSegment at the distance.
             val angle = theInterpolatedPosition.angle
-            val altitudeInMeters = MathUtils.interpolateScalar(currentSegment._1.altitudeMeters, currentSegment._2.altitudeMeters, theInterpolatedPosition.relativePosition)
+            val relativePosition = theInterpolatedPosition.relativePosition.max(0.0).min(1.0)  // remove any floating-point noise that put it outside [0.0, 1.0]
+            val altitudeInMeters = MathUtils.interpolateScalar(currentSegment._1.altitudeMeters, currentSegment._2.altitudeMeters, relativePosition)
             (segments, theDistancesInMeters.next, accumulator :+ (theDistancesInMeters.currentValue -> AngleAndAltitude(angle, altitudeInMeters)))
           } getOrElse {
             // Was not able to interpolate a position along currentSegment. Move on to the next segment.

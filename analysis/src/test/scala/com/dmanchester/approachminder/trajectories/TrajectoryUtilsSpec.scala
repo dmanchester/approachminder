@@ -7,8 +7,6 @@ import com.dmanchester.approachminder.testsupport.data.SFOConstructs.*
 import com.dmanchester.approachminder.trajectories.TrajectoryUtils.{continuouslyNearingSegmentsEndingAt, continuouslyNearingSegmentsStartingAt}
 import org.specs2.mutable.*
 
-import scala.util.Try
-
 class TrajectoryUtilsSpec extends Specification {
 
   // Tests in this file rely on the seven-point trajectory from point A to point G and reference points X and Y, with
@@ -125,22 +123,39 @@ class TrajectoryUtilsSpec extends Specification {
       targetPositions(280000).altitudeInMeters must beCloseTo(455.643761 within significantFigures)
     }
 
-    "not crash when floating-point noise puts the last distance to interpolate at just past the trajectory's end" in {
+    "interpolate at a distance that floating-point noise puts just past the trajectory's end" in {
       // Each trajectory ends exactly 1,000 m from the reference point, so 1,000 m is a distance to interpolate at. But
       // floating-point noise puts the point at 1,000 m just past the end of the last segment (a relative position of
-      // 1.0000000000000002), so no segment supplies it, and the recursion calls head on an empty Seq. A search found
-      // these coordinates; their last digits matter. There are three in case a different JVM's floating-point results
-      // avoid the crash for one of them.
+      // 1.0000000000000002). A search found these coordinates; their last digits matter. There are three in case a
+      // different JVM's floating-point results avoid the noise for one of them.
       val referencePoint = sfoData.thresholdCenter10R
       val trajectories = Seq(
-        (LongLatAlt(-122.39140805906345, 37.640648821692170, 150), LongLatAlt(-122.39303214498864, 37.635304070596740, 100)),
-        (LongLatAlt(-122.38393679123085, 37.638732832074155, 150), LongLatAlt(-122.39303214498865, 37.635304070596740, 100)),
-        (LongLatAlt(-122.40066304408057, 37.639399913307706, 150), LongLatAlt(-122.39303214498864, 37.635304070596740, 100))
-      ).map { case (first, last) =>
-        ContinuouslyNearingTrajectory.newOption(trajectoryFromPositions(Seq(first, last)), 0, referencePoint, sfoCalculator).get._1
+        Seq(LongLatAlt(-122.39140805906345, 37.640648821692170, 150), LongLatAlt(-122.39303214498864, 37.635304070596740, 100)),
+        Seq(LongLatAlt(-122.38393679123085, 37.638732832074155, 150), LongLatAlt(-122.39303214498865, 37.635304070596740, 100)),
+        Seq(LongLatAlt(-122.40066304408057, 37.639399913307706, 150), LongLatAlt(-122.39303214498864, 37.635304070596740, 100))
+      ).map { positions =>
+        ContinuouslyNearingTrajectory.newOption(trajectoryFromPositions(positions), 0, referencePoint, sfoCalculator).get._1
       }
 
-      trajectories.map(trajectory => Try(TrajectoryUtils.interpolateAtIntervals(trajectory, 1000))) must contain(beSuccessfulTry[DistanceKeyedTrajectory]).foreach
-    }.pendingUntilFixed("interpolateAtIntervals can crash on floating-point noise")
+      trajectories.map(TrajectoryUtils.interpolateAtIntervals(_, 1000).positions.get(1000).map(_.altitudeInMeters)) must contain(beSome(beCloseTo(100.0 within significantFigures))).foreach
+    }
+
+    "interpolate at a distance that floating-point noise puts just past one segment's end and just before the next's start" in {
+      // Each trajectory's middle point is exactly 1,000 m from the reference point, so 1,000 m is a distance to
+      // interpolate at. But floating-point noise puts the point at 1,000 m just past the end of the first segment (a
+      // relative position like 1.0000000000000002) and just before the start of the second (like -2.6E-16). A search
+      // found these coordinates; their last digits matter. There are three in case a different JVM's floating-point
+      // results avoid the noise for one of them.
+      val referencePoint = sfoData.thresholdCenter10R
+      val trajectories = Seq(
+        Seq(LongLatAlt(-122.38269868175385, 37.63653549531613, 150), LongLatAlt(-122.39303214498865, 37.63530407059674, 100), LongLatAlt(-122.39233854441848, 37.63142049872130, 50)),
+        Seq(LongLatAlt(-122.40206047602176, 37.63845709795564, 150), LongLatAlt(-122.39303214498865, 37.63530407059674, 100), LongLatAlt(-122.39575718902867, 37.63366983984756, 50)),
+        Seq(LongLatAlt(-122.38649260206981, 37.639596291498336, 150), LongLatAlt(-122.39303214498865, 37.63530407059674, 100), LongLatAlt(-122.39415812724565, 37.63145272654952, 50))
+      ).map { positions =>
+        ContinuouslyNearingTrajectory.newOption(trajectoryFromPositions(positions), 0, referencePoint, sfoCalculator).get._1
+      }
+
+      trajectories.map(TrajectoryUtils.interpolateAtIntervals(_, 1000).positions.get(1000).map(_.altitudeInMeters)) must contain(beSome(beCloseTo(100.0 within significantFigures))).foreach
+    }
   }
 }
