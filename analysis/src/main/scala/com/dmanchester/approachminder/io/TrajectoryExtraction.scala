@@ -31,13 +31,11 @@ object TrajectoryExtraction extends StrictLogging {
    * Resolve time conflicts among elements. More specifically, given multiple elements having the same time, pick the
    * element furthest down in `timeSortedElements` as the winner and discard the other elements with that time.
    *
-   * TODO Add tests.
-   *
    * @param timeSortedElements Must be sorted (ascending)!
    * @tparam T The elements' type.
    * @return The elements, with time conflicts resolved.
    */
-  private def resolveTimeConflicts[T <: HasTime](timeSortedElements: Seq[T]): Seq[T] = {
+  def resolveTimeConflicts[T <: HasTime](timeSortedElements: Seq[T]): Seq[T] = {
 
     if (timeSortedElements.isEmpty) {
       Seq.empty[T]
@@ -62,15 +60,13 @@ object TrajectoryExtraction extends StrictLogging {
   /**
    * Create trajectories from a series of position reports.
    *
-   * TODO Add tests.
-   *
    * @param reports The reports.
    * @param timeGapSecsForPartitioning The time gap on which to partition the reports for a given callsign. A gap of at
    *                                   least this many seconds will lead to a new trajectory for that callsign.
    * @tparam R The reports' type.
    * @return The trajectories.
    */
-  private def positionReportsToTrajectories[R <: HasPositionReportIdentifiers](reports: Iterable[R], timeGapSecsForPartitioning: Int): Seq[Trajectory[R]] = {
+  def positionReportsToTrajectories[R <: HasPositionReportIdentifiers](reports: Iterable[R], timeGapSecsForPartitioning: Int): Seq[Trajectory[R]] = {
 
     val icao24ToReports = partitionByICAO24(reports)
 
@@ -89,8 +85,6 @@ object TrajectoryExtraction extends StrictLogging {
 
   /**
    * Parse a series of JSON files from the OpenSky API and produce trajectories from them.
-   *
-   * TODO Add tests.
    *
    * @param dir The directory containing the files.
    * @param glob A glob that identifies the files (typically via wildcard).
