@@ -54,6 +54,12 @@ From [GitHub issue #1](https://github.com/dmanchester/approachminder/issues/1). 
 - **Which methods:** decide from **profiler data**. Low-level methods such as `toUTMPoint` and `toUTMCoordinate` are obvious candidates, but higher-level ones are an option too.
 - **Related:** finding 8 in [`roadmap/scala-tooling-and-quality.md`](roadmap/scala-tooling-and-quality.md) notes that `contains` rebuilds a projected polygon on every call. Finding 1's quadratic list handling is a separate performance problem, worth profiling at the same time.
 
+#### Simplify `PolarAngle` with JTS's `Angle`
+`PolarAngle` converts between compass degrees and radians by hand, with a piecewise `match` in each of `fromCompassDegrees` and `fromRadians`. JTS, already a dependency, has `org.locationtech.jts.algorithm.Angle`, whose `normalize` gives (−π, π] (`PolarAngle`'s radians range) and whose `normalizePositive` gives [0, 2π). With them, each conversion becomes one line, because compass degrees and math radians differ only by a reflection and a 90° offset.
+
+- **Keep:** `fromCompassDegrees`'s own degree normalization, which keeps exact values such as 135.1 exact; and `minusAsDegrees`, which needs a signed difference (JTS's `Angle.diff` is unsigned).
+- **Output:** the new formulas may differ in the last bit. `minusAsDegrees` feeds the angle standard deviations in the output, so `PipelineSpec`'s exact comparison may need the expected-output file regenerated, after reviewing its diff.
+
 #### Check the `data.json` format across languages
 Add an automated check that the analysis's output matches what the visualization expects: for example, validate Scala-generated output against the TypeScript type `TrajectoryCollectionData`. The end-to-end pipeline test, `PipelineSpec`, keeps the analysis's expected output in `analysis/src/test/resources/pipeline/expected-output.json`, which such a check could validate.
 
