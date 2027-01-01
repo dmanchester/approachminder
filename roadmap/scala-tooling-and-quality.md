@@ -78,20 +78,24 @@ In Scala 2.13, `Seq` defaults to `List`, so appending, `.last` and indexing take
 This is the biggest practical problem, because `PipelineMain` processes a month of data.
 
 - **Suggested fix:** `Vector` or builders; `groupBy` plus a stable sort in place of the ICAO24 fold.
-- **Order:** do this before scaling up the input data. The tests it needed first are in place, from step 1 of part (d) in [scala-tests.md](scala-tests.md).
+- **Order:** do this before scaling up the input data. The tests it needed first, on time conflicts and trajectory assembly in `TrajectoryExtractionSpec`, are in place.
 
-### Finding 2: `PolarAngle` equality is inconsistent (unverified)
+### Finding 2: `PolarAngle` equality is inconsistent
 - **The problem:** `fromCompassDegrees` normalizes to (−π, π], but `fromRadians` only reduces modulo 2π. So `fromRadians(1.5 * Pi)` and `fromCompassDegrees(180)` describe the same angle but aren't `==`.
 - **Impact:** latent, since main code doesn't compare angles with `==`. Still, it's a broken invariant on a core value type.
 - **Suggested fix:** normalize the same way in both factories.
+- **Test:** a test in `PolarAngleSpec` reproduces this, marked with specs2's `pendingUntilFixed`, so it reports as pending. Once the bug is fixed, it reports a failure until the marker is removed.
 
 ### Finding 3: `extractOneForSegment` computes the matching candidate twice (unverified)
 - **The problem:** `collectFirst` over a `match` body becomes a `PartialFunction`. `isDefinedAt` and `apply` each evaluate `ApproachAndLanding.newOption`, so it runs twice for the runway that matches. The code also reads as if it could throw a `MatchError`.
 - **Suggested fix:** `iterator.flatMap(...).nextOption()`.
+- **Test:** none can catch this: `ApproachAndLanding.newOption` is pure, so evaluating it twice gives the same result.
 
-### Finding 4: possible crash in `TrajectoryUtils.interpolateAtIntervals` (unverified)
+### Finding 4: crash in `TrajectoryUtils.interpolateAtIntervals`
 - **The problem:** if floating-point noise puts a target distance just outside [0, 1] on every remaining segment, the recursion eventually calls `.head` on an empty `Seq`. This is rare.
-- **Suggested fix:** a guard, plus a test that constructs the edge case.
+- **Confirmed:** a trajectory that ends exactly 1,000 m from the reference point, with 1,000 m among the distances to interpolate at, can get a relative position of 1.0000000000000002 on its last segment, and crash. Such cases took a targeted search to find.
+- **Suggested fix:** a guard.
+- **Test:** a test in `TrajectoryUtilsSpec` reproduces this with three such trajectories, marked with `pendingUntilFixed` like finding 2's.
 
 ### Finding 5: validation mixes exceptions and `Option`
 - **The problem:** `newOption` factories return `Option`, while `BoundedBigDecimals.apply`, `MathUtils.circularMeanAndStdDevDegrees`, `Trajectory.truncateWhere` and the `Airport` constructor throw.
@@ -123,5 +127,5 @@ As of 2027-01-01, there are 19 across `analysis/`, including `build.sbt` and the
 | Group | Count | Where | Handled by |
 |---|---|---|---|
 | Build | 4 | `build.sbt`: version cleanup, the `jai_core` hack and its documentation, the resolver's scope | Tooling item 1, the version bump |
-| `experimental` | 6 | `AIXM` (2), `AIXMRepository`, `AIXMSpec` (FIXME), `ClusteringSpec` (2) | The *Decide the fate of the `experimental` package* backlog item. `AIXMSpec` is fixed first, in part (a) of [scala-tests.md](scala-tests.md). |
+| `experimental` | 6 | `AIXM` (2), `AIXMRepository`, `AIXMSpec` (FIXME), `ClusteringSpec` (2) | The *Decide the fate of the `experimental` package* backlog item. |
 | Other | 9 | `Input`, `GeographicCalculator` (2), `HasCallsignAndTime`, `ApproachModel`, `MathUtils`, `ReportsPartitioning`, `Output`, `BoundedBigDecimalsSpec` | The cleanup after the `/code-review` |

@@ -69,4 +69,15 @@ class PolarAngleSpec extends Specification {
       }
     }
   }
+
+  "fromRadians (pseudo-constructor) in collaboration with radians" should {
+
+    "normalize values to the same range as fromCompassDegrees, (-Pi, Pi]" in {
+      // fromRadians only removes whole turns (multiples of 2 * Pi), so it can describe an angle differently than
+      // fromCompassDegrees does. For example, fromRadians(1.5 * Pi) keeps 1.5 * Pi, while fromCompassDegrees(180.0) gives
+      // -Pi / 2; so the two instances aren't ==.
+      PolarAngle.fromRadians(1.5 * Pi).asRadians must beCloseTo(-Pi / 2 within significantFigures)
+      PolarAngle.fromRadians(-1.75 * Pi).asRadians must beCloseTo(Pi / 4 within significantFigures)
+    }.pendingUntilFixed("fromRadians doesn't normalize to (-Pi, Pi]")
+  }
 }
