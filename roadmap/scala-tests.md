@@ -34,7 +34,7 @@ Add unit tests in the style of the existing specs, in this order. Remove each "T
 
 1. **Extraction:** done. The performance fix in finding 1 is no longer waiting on tests.
 2. **Critical path:** done.
-3. **The remaining TODOs:** `isPossiblyFixedWingPowered` (`None`, blank, fixed-wing, rotorcraft), `drop` (including `None` when fewer than two positions remain) and `distanceInMetersToThresholdCenter`. Also remove `drop`'s "Confirm how this method is used" TODO.
+3. **The remaining TODOs:** done.
 4. **Findings 2 and 4:** tests that reproduce them. Set a time limit on constructing finding 4's case; if it can't be constructed, record why.
 
 **Testing a private method:** test it through the public API where that's practical. Where it isn't, make the method public and test it directly, as with `partitionByICAO24`, `singleOpenSkyFileToVectors` and `parseCallsign`. Don't use `private[pkg]` (the developer decided against it in part (a)).

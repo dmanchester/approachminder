@@ -2,7 +2,7 @@ package com.dmanchester.approachminder.airports
 
 import com.dmanchester.approachminder.geo.LongLat
 import com.dmanchester.approachminder.testsupport.TestHelpers.{beCloseInTwoDimensionsTo, significantFigures}
-import com.dmanchester.approachminder.testsupport.data.Airports.sfo
+import com.dmanchester.approachminder.testsupport.data.Airports.{sfo, sfoData}
 import com.dmanchester.approachminder.testsupport.data.SFOConstructs.*
 import org.specs2.mutable.*
 
@@ -84,6 +84,18 @@ class AirportAndRunwaySurfaceAndRunwaySpec extends Specification {
     "consider as 'not crossing' a flight segment that crosses inbound but ends outside the runway surface (a real-world case would be, aircraft clips corner of runway surface at altitude)" in {
       val flightSegment = (sfoPointA, sfoPointD)
       sfoRunway28L.testForInboundThresholdCrossing(flightSegment) must beNone
+    }
+  }
+
+  "Runway.distanceInMetersToThresholdCenter" should {
+
+    "return 0 for the threshold center itself" in {
+      sfoRunway28L.distanceInMetersToThresholdCenter(sfoData.thresholdCenter28L) must beCloseTo(0.0, 1e-6)
+    }
+
+    "measure a point's distance from the threshold center" in {
+      val runwayLength = sfoCalculator.distanceInMeters(sfoData.thresholdCenter28L, sfoData.thresholdCenter10R)
+      sfoRunway28L.distanceInMetersToThresholdCenter(sfoData.thresholdCenter10R) must beCloseTo(runwayLength within significantFigures)
     }
   }
 

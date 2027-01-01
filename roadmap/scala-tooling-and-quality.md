@@ -78,7 +78,7 @@ In Scala 2.13, `Seq` defaults to `List`, so appending, `.last` and indexing take
 This is the biggest practical problem, because `PipelineMain` processes a month of data.
 
 - **Suggested fix:** `Vector` or builders; `groupBy` plus a stable sort in place of the ICAO24 fold.
-- **Order:** do this before scaling up the input data. The pipeline has "TODO Add tests" (finding 7), so tests should come first.
+- **Order:** do this before scaling up the input data. The tests it needed first are in place, from step 1 of part (d) in [scala-tests.md](scala-tests.md).
 
 ### Finding 2: `PolarAngle` equality is inconsistent (unverified)
 - **The problem:** `fromCompassDegrees` normalizes to (−π, π], but `fromRadians` only reduces modulo 2π. So `fromRadians(1.5 * Pi)` and `fromCompassDegrees(180)` describe the same angle but aren't `==`.
@@ -110,8 +110,7 @@ These are refactoring candidates, not bugs. They're easier with tests in place.
 - **`PipelineMain`** and **`Pipeline`** live under `src/test`, and `PipelineMain` has hard-coded paths. This overlaps R9 in [ml-recommendations.md](ml-recommendations.md).
 - **The `experimental` package** (about 340 lines) sits in `main`. Move it out or delete it?
 - **`build.sbt`** has TODOs and the `jai_core` exclude workaround.
-- **TODO/FIXME/HACK comments:** 27 across `analysis/`. See [TODO and FIXME comments](#todo-and-fixme-comments) below.
-- **"Add tests" TODOs** on the extraction pipeline (`positionReportsToTrajectories`, `resolveTimeConflicts`, `openSkyFilesToTrajectories`), `Trajectory.isPossiblyFixedWingPowered` / `drop`, and `Runway.distanceInMetersToThresholdCenter`. Part (d) of [scala-tests.md](scala-tests.md) covers these.
+- **TODO/FIXME/HACK comments:** 19 across `analysis/`. See [TODO and FIXME comments](#todo-and-fixme-comments) below.
 
 ### Finding 8: minor issues in `GeographicCalculator`
 - `contains` rebuilds the projected polygon on every call (already marked TODO).
@@ -119,11 +118,10 @@ These are refactoring candidates, not bugs. They're easier with tests in place.
 - `intersection` gives NaN for a zero-length segment.
 
 ## TODO and FIXME comments
-As of 2026-12-25, there are 27 across `analysis/`, including `build.sbt` and the test code. Each group is handled by:
+As of 2027-01-01, there are 19 across `analysis/`, including `build.sbt` and the test code. Each group is handled by:
 
 | Group | Count | Where | Handled by |
 |---|---|---|---|
-| "Add tests" | 6 | `Trajectory` (2), `TrajectoryExtraction` (3), `Runway` (1) | Part (d) of [scala-tests.md](scala-tests.md) |
 | Build | 4 | `build.sbt`: version cleanup, the `jai_core` hack and its documentation, the resolver's scope | Tooling item 1, the version bump |
 | `experimental` | 6 | `AIXM` (2), `AIXMRepository`, `AIXMSpec` (FIXME), `ClusteringSpec` (2) | The *Decide the fate of the `experimental` package* backlog item. `AIXMSpec` is fixed first, in part (a) of [scala-tests.md](scala-tests.md). |
-| Other | 11 | `Input` (2), `GeographicCalculator` (2), `Trajectory`, `HasCallsignAndTime`, `ApproachModel`, `MathUtils`, `ReportsPartitioning`, `Output`, `BoundedBigDecimalsSpec` | The cleanup after the `/code-review` |
+| Other | 9 | `Input`, `GeographicCalculator` (2), `HasCallsignAndTime`, `ApproachModel`, `MathUtils`, `ReportsPartitioning`, `Output`, `BoundedBigDecimalsSpec` | The cleanup after the `/code-review` |

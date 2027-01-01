@@ -16,8 +16,6 @@ case class Trajectory[+P] private(positions: Seq[P], icao24: String, callsign: O
 
   /**
    * Whether trajectory's aircraft is possibly fixed-wing and powered.
-   *
-   * TODO Add tests.
    */
   def isPossiblyFixedWingPowered: Boolean = {
     // `Option.forAll` returns `true` on `None`.
@@ -53,9 +51,6 @@ case class Trajectory[+P] private(positions: Seq[P], icao24: String, callsign: O
 
   /**
    * Drop positions from the start of the trajectory.
-   *
-   * TODO Confirm how this method is used.
-   * TODO Add tests.
    *
    * @param n The number of positions to drop.
    * @return The shortened trajectory, wrapped in `Some`; or `None`, if fewer than two positions remain.

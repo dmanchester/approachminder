@@ -103,8 +103,6 @@ class Airport private(val icaoID: String, val referencePoint: HasLongLat, runway
       /**
        * Calculate the distance from an arbitrary point to the center point of the runway's threshold.
        *
-       * TODO Add tests.
-       *
        * @param point The arbitrary point.
        * @return The distance, in meters.
        */

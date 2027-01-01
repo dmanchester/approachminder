@@ -12,7 +12,7 @@ This is the to-do list for ApproachMinder. Planned work is ordered by priority; 
 
 | Item | Status | Area | Summary |
 |------|--------|------|---------|
-| [Strengthen the Scala tests](roadmap/scala-tests.md) | In progress | analysis | (d) Unit tests, in the order the analysis in part (c) sets: extraction first, then the critical path, the remaining TODOs, and findings 2 and 4. |
+| [Strengthen the Scala tests](roadmap/scala-tests.md) | In progress | analysis | (d) Unit tests: step 4 remains, tests that reproduce findings 2 and 4 (steps 1–3 are done). |
 | [Scala version bump and tooling](roadmap/scala-tooling-and-quality.md) | Queued | analysis | Latest Scala 2.13.x and sbt, plus only the library upgrades the tooling needs. Then scalafmt, compiler warnings, Scalafix, `-Werror` and `sbt check`. Clear out `build.sbt`'s version-history comments. |
 | [Code review of `analysis/`, then TODO cleanup](roadmap/scala-tooling-and-quality.md) | Queued | analysis | Run `/code-review` on `analysis/` and fix what it finds, along with the quality findings. Then resolve the remaining TODOs outside `experimental`. |
 | [Address the remaining Scala quality findings](roadmap/scala-tooling-and-quality.md) | Queued | analysis | Findings 1 (quadratic `List` handling in the pipeline), 5, 6 and 8, unless the code review has already covered them. |
